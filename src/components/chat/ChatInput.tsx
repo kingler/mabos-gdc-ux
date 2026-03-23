@@ -6,13 +6,19 @@ import { useSendMessage } from '#/lib/hooks/use-chat'
 interface ChatInputProps {
   threadId: string
   onSendComplete?: () => void
+  onSendingChange?: (isSending: boolean) => void
 }
 
-export function ChatInput({ threadId, onSendComplete }: ChatInputProps) {
+export function ChatInput({ threadId, onSendComplete, onSendingChange }: ChatInputProps) {
   const [content, setContent] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mutation = useSendMessage()
   const canSend = content.trim().length > 0 && !mutation.isPending
+
+  // Notify parent about sending state changes
+  useEffect(() => {
+    onSendingChange?.(mutation.isPending)
+  }, [mutation.isPending, onSendingChange])
 
   // Focus textarea on mount
   useEffect(() => {
@@ -56,6 +62,12 @@ export function ChatInput({ threadId, onSendComplete }: ChatInputProps) {
 
   return (
     <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface-1)] px-4 py-3">
+      {mutation.isPending && (
+        <div className="mb-2 flex items-center gap-2 text-xs text-[var(--ink-soft)]">
+          <Loader2 className="h-3 w-3 animate-spin" />
+          <span>Agent is thinking...</span>
+        </div>
+      )}
       <div className="flex items-end gap-2">
         <textarea
           ref={textareaRef}

@@ -1,6 +1,7 @@
 export { ChatThread } from './ChatThread'
 export { ChatMessage } from './ChatMessage'
 export { ChatInput } from './ChatInput'
+export { TypingIndicator } from './TypingIndicator'
 export { ComponentRenderer } from './ComponentRenderer'
 export { PipelineProgress } from './PipelineProgress'
 export type { PipelineStage, PipelineProgressProps } from './PipelineProgress'

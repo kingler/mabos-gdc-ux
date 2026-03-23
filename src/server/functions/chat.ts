@@ -3,7 +3,7 @@ import { db } from '../db'
 import { chatThreads, chatMessages, chatComponents } from '../db/schema'
 import { eq, desc, asc } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
-import { mockAgent } from '../agent/mock-agent'
+import { processAgentMessage } from '../agent'
 
 // ─── List all threads ────────────────────────────────────────────────────────
 
@@ -77,8 +77,8 @@ export const sendMessage = createServerFn({ method: 'POST' })
       createdAt: now,
     })
 
-    // 2. Call mock agent (async — queries DB)
-    const agentResponse = await mockAgent.processMessage(data.content)
+    // 2. Call agent (mock or live based on VITE_AGENT_MODE)
+    const agentResponse = await processAgentMessage(data.content)
 
     // 3. Insert assistant message
     const assistantMsgId = nanoid()

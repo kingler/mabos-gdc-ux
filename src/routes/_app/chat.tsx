@@ -28,6 +28,7 @@ function formatRelativeTime(timestamp: number): string {
 
 function ChatPage() {
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null)
+  const [isSending, setIsSending] = useState(false)
   const { data: threads, isLoading: threadsLoading } = useChatThreads()
   const createThread = useCreateThread()
   const deleteThread = useDeleteThread()
@@ -166,8 +167,8 @@ function ChatPage() {
       <div className="flex flex-1 flex-col min-w-0">
         {activeThreadId ? (
           <>
-            <ChatThread threadId={activeThreadId} />
-            <ChatInput threadId={activeThreadId} />
+            <ChatThread threadId={activeThreadId} isSending={isSending} />
+            <ChatInput threadId={activeThreadId} onSendingChange={setIsSending} />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center">

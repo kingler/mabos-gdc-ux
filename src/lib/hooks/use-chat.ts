@@ -41,6 +41,14 @@ export function useSendMessage() {
       void queryClient.invalidateQueries({
         queryKey: ['chat-thread', variables.threadId],
       })
+      // Invalidate entity queries since the agent may have created/updated/deleted entities
+      void queryClient.invalidateQueries({ queryKey: ['goals'] })
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      void queryClient.invalidateQueries({ queryKey: ['actions'] })
+      void queryClient.invalidateQueries({ queryKey: ['categories'] })
+      void queryClient.invalidateQueries({ queryKey: ['projects'] })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] })
     },
   })
 }

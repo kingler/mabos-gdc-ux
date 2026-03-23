@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { useChatThread } from '#/lib/hooks/use-chat'
 import { ChatMessage } from './ChatMessage'
+import { TypingIndicator } from './TypingIndicator'
 
 interface ChatThreadProps {
   threadId: string
+  isSending?: boolean
 }
 
 function SkeletonMessage() {
@@ -20,17 +22,17 @@ function SkeletonMessage() {
   )
 }
 
-export function ChatThread({ threadId }: ChatThreadProps) {
+export function ChatThread({ threadId, isSending }: ChatThreadProps) {
   const { data: thread, isLoading, error } = useChatThread(threadId)
   const scrollRef = useRef<HTMLDivElement>(null)
   const messageCount = thread?.messages?.length ?? 0
 
-  // Auto-scroll to bottom when new messages arrive
+  // Auto-scroll to bottom when new messages arrive or when sending starts
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [messageCount])
+  }, [messageCount, isSending])
 
   if (isLoading) {
     return (
@@ -82,6 +84,7 @@ export function ChatThread({ threadId }: ChatThreadProps) {
           <ChatMessage key={msg.id} message={msg} threadId={threadId} />
         ))}
       </div>
+      {isSending && <TypingIndicator />}
     </div>
   )
 }
