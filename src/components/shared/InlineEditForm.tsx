@@ -44,16 +44,16 @@ export function InlineEditForm({
   }
 
   const inputClasses =
-    'border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--surface)] text-[var(--sea-ink)] w-full text-sm focus:outline-none focus:ring-2 focus:ring-[var(--lagoon)] focus:border-transparent'
+    'border border-[var(--line)] rounded-lg px-3 py-2 bg-[var(--surface-1)] text-[var(--ink)] w-full text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent'
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] overflow-hidden"
+      className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden"
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]">
-        <span className="text-sm font-semibold text-[var(--sea-ink)]">
+      <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface-1)]">
+        <span className="text-sm font-semibold text-[var(--ink)]">
           Edit {entityCode}
         </span>
       </div>
@@ -64,7 +64,7 @@ export function InlineEditForm({
           <div key={field.key}>
             <label
               htmlFor={`field-${field.key}`}
-              className="block text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider mb-1 font-medium"
+              className="block text-xs text-[var(--ink-soft)] uppercase tracking-wider mb-1 font-medium"
             >
               {field.label}
             </label>
@@ -125,7 +125,7 @@ export function InlineEditForm({
                   type="button"
                   onClick={() => onGenerate(field.key)}
                   title="Generate with AI"
-                  className="shrink-0 mt-0.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--lagoon)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+                  className="shrink-0 mt-0.5 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] p-2 text-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
                   <Sparkles className="h-4 w-4" />
                 </button>
@@ -139,7 +139,7 @@ export function InlineEditForm({
       <div className="flex items-center gap-2 px-4 py-3 border-t border-[var(--line)]">
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--lagoon)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
         >
           <Check className="h-4 w-4" />
           Save
@@ -148,7 +148,7 @@ export function InlineEditForm({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--sea-ink-soft)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
             Cancel

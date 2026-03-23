@@ -201,11 +201,11 @@ function GoalsPage() {
   return (
     <div className="flex h-full">
       {/* ── Left Panel: Goal list with filters ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface)]">
+      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Header */}
         <div className="px-4 pt-5 pb-3">
-          <h1 className="text-lg font-bold text-[var(--sea-ink)] flex items-center gap-2">
-            <Target className="w-5 h-5 text-[var(--lagoon)]" />
+          <h1 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
+            <Target className="w-5 h-5 text-[var(--ink)]" />
             Goals
           </h1>
         </div>
@@ -253,11 +253,11 @@ function GoalsPage() {
         {/* Goal list */}
         <div className="flex-1 overflow-auto px-3 pb-3">
           {goalsLoading ? (
-            <div className="flex items-center justify-center py-12 text-[var(--sea-ink-soft)]">
+            <div className="flex items-center justify-center py-12 text-[var(--ink-soft)]">
               <Loader2 className="w-5 h-5 animate-spin" />
             </div>
           ) : groupedGoals.length === 0 ? (
-            <div className="text-sm text-[var(--sea-ink-soft)] py-8 text-center">
+            <div className="text-sm text-[var(--ink-soft)] py-8 text-center">
               No goals found.
             </div>
           ) : (
@@ -279,7 +279,7 @@ function GoalsPage() {
           <button
             type="button"
             onClick={handleNewGoal}
-            className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[var(--lagoon)] px-3 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             New Goal
@@ -340,7 +340,7 @@ function FilterSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full border border-[var(--line)] rounded-lg px-2.5 py-1.5 bg-[var(--surface-strong)] text-[var(--sea-ink)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--lagoon)] focus:border-transparent"
+      className="w-full border border-[var(--line)] rounded-lg px-2.5 py-1.5 bg-[var(--surface-2)] text-[var(--ink)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
     >
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -373,17 +373,17 @@ function CategoryGroup({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex items-center gap-1.5 w-full text-left px-1 py-1.5 rounded-md hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 w-full text-left px-1 py-1.5 rounded-md hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
       >
         {expanded ? (
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--sea-ink-soft)]" />
+          <ChevronDown className="w-3.5 h-3.5 text-[var(--ink-soft)]" />
         ) : (
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--sea-ink-soft)]" />
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-soft)]" />
         )}
-        <span className="text-xs font-semibold text-[var(--sea-ink-soft)] uppercase tracking-wider">
+        <span className="text-xs font-semibold text-[var(--ink-soft)] uppercase tracking-wider">
           {categoryCode && `${categoryCode} \u2014 `}{categoryName}
         </span>
-        <span className="text-xs text-[var(--sea-ink-soft)] ml-auto">{goals.length}</span>
+        <span className="text-xs text-[var(--ink-soft)] ml-auto">{goals.length}</span>
       </button>
       {expanded && (
         <div className="space-y-1 mt-1">
@@ -395,7 +395,7 @@ function CategoryGroup({
               className={cn(
                 'w-full text-left rounded-lg transition-colors cursor-pointer',
                 selectedGoalId === goal.id
-                  ? 'ring-2 ring-[var(--lagoon)] ring-offset-1'
+                  ? 'ring-2 ring-[var(--accent)] ring-offset-1'
                   : '',
               )}
             >
@@ -508,7 +508,7 @@ function GoalDetailPanel({
             <button
               type="button"
               onClick={onEdit}
-              className="flex items-center gap-1.5 text-xs font-medium text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
               Edit
@@ -524,7 +524,7 @@ function GoalDetailPanel({
             <button
               type="button"
               onClick={onTrace}
-              className="flex items-center gap-1.5 text-xs font-medium text-[var(--lagoon-deep)] hover:text-[var(--lagoon)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
               <GitBranch className="w-3.5 h-3.5" />
               Trace
@@ -534,7 +534,7 @@ function GoalDetailPanel({
           {/* Goal tree */}
           {(childGoals.length > 0 || obstacles.length > 0) && (
             <div>
-              <h3 className="text-sm font-semibold text-[var(--sea-ink)] mb-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
                 Refinement Tree
               </h3>
               <GoalTree
@@ -550,7 +550,7 @@ function GoalDetailPanel({
           {/* Trace chain */}
           {mode === 'trace' && (
             <div>
-              <h3 className="text-sm font-semibold text-[var(--sea-ink)] mb-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
                 Trace Chain
               </h3>
               <TraceChain
@@ -567,7 +567,7 @@ function GoalDetailPanel({
               <button
                 type="button"
                 onClick={onCancelDelete}
-                className="mt-2 text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] cursor-pointer"
+                className="mt-2 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] cursor-pointer"
               >
                 Close trace
               </button>
@@ -641,7 +641,7 @@ function CreateGoalPanel({
 
 function EmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center text-[var(--sea-ink-soft)]">
+    <div className="flex flex-col items-center justify-center h-full text-center text-[var(--ink-soft)]">
       <Target className="w-12 h-12 mb-3 opacity-30" />
       <p className="text-sm font-medium">Select a goal to view details</p>
       <p className="text-xs mt-1">Or create a new goal to get started</p>

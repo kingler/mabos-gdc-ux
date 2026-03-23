@@ -61,7 +61,7 @@ function ChatPage() {
   return (
     <div className="flex h-full">
       {/* Left panel — Thread list */}
-      <div className="flex w-[280px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--surface)]">
+      <div className="flex w-[280px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--surface-1)]">
         {/* New chat button */}
         <div className="shrink-0 border-b border-[var(--line)] p-3">
           <button
@@ -70,7 +70,7 @@ function ChatPage() {
             disabled={createThread.isPending}
             className={cn(
               'flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              'bg-[var(--lagoon)] text-white hover:bg-[var(--lagoon-deep)]',
+              'bg-[var(--accent)] text-white hover:bg-[var(--accent)]',
               'disabled:opacity-50',
             )}
           >
@@ -89,15 +89,15 @@ function ChatPage() {
             <div className="space-y-1 p-2">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="animate-pulse rounded-lg p-3">
-                  <div className="h-4 w-3/4 rounded bg-[var(--surface-strong)]" />
-                  <div className="mt-1.5 h-3 w-1/3 rounded bg-[var(--surface-strong)]" />
+                  <div className="h-4 w-3/4 rounded bg-[var(--surface-2)]" />
+                  <div className="mt-1.5 h-3 w-1/3 rounded bg-[var(--surface-2)]" />
                 </div>
               ))}
             </div>
           ) : !threads || threads.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-6 text-center">
-              <MessageSquare className="h-8 w-8 text-[var(--sea-ink-soft)] opacity-40" />
-              <p className="mt-2 text-xs text-[var(--sea-ink-soft)]">No conversations yet</p>
+              <MessageSquare className="h-8 w-8 text-[var(--ink-soft)] opacity-40" />
+              <p className="mt-2 text-xs text-[var(--ink-soft)]">No conversations yet</p>
             </div>
           ) : (
             <div className="space-y-0.5 p-2">
@@ -112,14 +112,14 @@ function ChatPage() {
                     className={cn(
                       'flex w-full flex-col rounded-lg px-3 py-2.5 text-left transition-colors',
                       activeThreadId === thread.id
-                        ? 'bg-[rgba(79,184,178,0.12)] text-[var(--lagoon-deep)]'
-                        : 'text-[var(--sea-ink)] hover:bg-[var(--surface-strong)]',
+                        ? 'bg-[var(--surface-2)] text-[var(--ink)]'
+                        : 'text-[var(--ink)] hover:bg-[var(--surface-2)]',
                     )}
                   >
                     <span className="truncate text-sm font-medium">
                       {thread.title}
                     </span>
-                    <span className="mt-0.5 text-xs text-[var(--sea-ink-soft)]">
+                    <span className="mt-0.5 text-xs text-[var(--ink-soft)]">
                       {formatRelativeTime(thread.updatedAt)}
                     </span>
                   </button>
@@ -131,7 +131,7 @@ function ChatPage() {
                       e.stopPropagation()
                       handleDeleteThread(thread.id)
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 hidden rounded-md p-1 text-[var(--sea-ink-soft)] hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 group-hover:block transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 hidden rounded-md p-1 text-[var(--ink-soft)] hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 group-hover:block transition-colors"
                     title="Delete thread"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -153,14 +153,14 @@ function ChatPage() {
         ) : (
           <div className="flex flex-1 items-center justify-center">
             <div className="text-center space-y-3">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--surface-strong)]">
-                <MessageSquare className="h-8 w-8 text-[var(--sea-ink-soft)]" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--surface-2)]">
+                <MessageSquare className="h-8 w-8 text-[var(--ink-soft)]" />
               </div>
               <div>
-                <p className="text-base font-medium text-[var(--sea-ink)]">
+                <p className="text-base font-medium text-[var(--ink)]">
                   Welcome to GDC Chat
                 </p>
-                <p className="mt-1 text-sm text-[var(--sea-ink-soft)]">
+                <p className="mt-1 text-sm text-[var(--ink-soft)]">
                   Select a thread or start a new chat to begin
                 </p>
               </div>

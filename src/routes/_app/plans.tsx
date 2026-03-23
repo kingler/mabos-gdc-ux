@@ -61,16 +61,16 @@ function PlansPage() {
   return (
     <div className="flex h-full">
       {/* ── Left panel ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface)]">
+      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Filter bar */}
         <div className="p-3 space-y-2 border-b border-[var(--line)]">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--sea-ink)]">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
               Plans
             </h2>
             <button
               type="button"
-              className="flex items-center gap-1 text-xs font-medium text-[var(--lagoon-deep)] hover:text-[var(--lagoon)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+              className="flex items-center gap-1 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               New Plan
@@ -81,7 +81,7 @@ function PlansPage() {
           <select
             value={goalFilter}
             onChange={(e) => setGoalFilter(e.target.value)}
-            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--lagoon)]"
+            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="">All Goals</option>
             {goals?.map((g) => (
@@ -95,7 +95,7 @@ function PlansPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--lagoon)]"
+            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="">All Statuses</option>
             <option value="draft">Draft</option>
@@ -109,12 +109,12 @@ function PlansPage() {
         {/* Plan list */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {isLoading && (
-            <div className="text-sm text-[var(--sea-ink-soft)] py-6 text-center">
+            <div className="text-sm text-[var(--ink-soft)] py-6 text-center">
               Loading plans...
             </div>
           )}
           {!isLoading && (!plans || plans.length === 0) && (
-            <div className="text-sm text-[var(--sea-ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
+            <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
               No plans found.
             </div>
           )}
@@ -125,7 +125,7 @@ function PlansPage() {
               onClick={() => setSelectedPlanId(plan.id)}
               className={`w-full text-left rounded-lg transition-colors ${
                 selectedPlanId === plan.id
-                  ? 'ring-2 ring-[var(--lagoon)] ring-offset-1'
+                  ? 'ring-2 ring-[var(--accent)] ring-offset-1'
                   : ''
               }`}
             >
@@ -139,7 +139,7 @@ function PlansPage() {
       <div className="flex-1 overflow-y-auto p-6">
         {!selectedPlan ? (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center text-[var(--sea-ink-soft)]">
+            <div className="text-center text-[var(--ink-soft)]">
               <p className="text-lg font-medium">No plan selected</p>
               <p className="text-sm mt-1">
                 Select a plan from the list to view details.
@@ -163,7 +163,7 @@ function PlansPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="flex items-center gap-1.5 text-xs font-medium text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-strong)] transition-colors"
+                className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Edit Plan
@@ -179,8 +179,8 @@ function PlansPage() {
             </div>
 
             {/* Hierarchy tree */}
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-              <h3 className="text-sm font-semibold text-[var(--sea-ink)] mb-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4">
+              <h3 className="text-sm font-semibold text-[var(--ink)] mb-3">
                 Plan Hierarchy
               </h3>
               <PlanTaskActionTree

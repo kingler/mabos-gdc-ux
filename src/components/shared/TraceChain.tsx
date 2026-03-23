@@ -15,7 +15,7 @@ interface TraceChainProps {
 
 export function TraceChain({ nodes, currentIndex, onNodeClick }: TraceChainProps) {
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3">
       <div className="relative">
         {nodes.map((node, i) => {
           const isCurrent = i === currentIndex
@@ -29,8 +29,8 @@ export function TraceChain({ nodes, currentIndex, onNodeClick }: TraceChainProps
                   className={cn(
                     'h-2.5 w-2.5 rounded-full shrink-0 mt-1.5',
                     isCurrent
-                      ? 'bg-[var(--lagoon)]'
-                      : 'border-2 border-[var(--line)] bg-[var(--surface)]',
+                      ? 'bg-[var(--accent)]'
+                      : 'border-2 border-[var(--line)] bg-[var(--surface-1)]',
                   )}
                 />
                 {!isLast && (
@@ -45,8 +45,8 @@ export function TraceChain({ nodes, currentIndex, onNodeClick }: TraceChainProps
                 className={cn(
                   'flex items-center gap-2 text-left w-full rounded-lg px-2 py-1.5 mb-0.5 transition-colors cursor-pointer',
                   isCurrent
-                    ? 'bg-[rgba(79,184,178,0.12)]'
-                    : 'hover:bg-[var(--surface)]',
+                    ? 'bg-[var(--surface-2)]'
+                    : 'hover:bg-[var(--surface-1)]',
                 )}
               >
                 <span className="text-base leading-none">{node.icon}</span>
@@ -54,8 +54,8 @@ export function TraceChain({ nodes, currentIndex, onNodeClick }: TraceChainProps
                   className={cn(
                     'text-xs font-semibold',
                     isCurrent
-                      ? 'text-[var(--lagoon-deep)]'
-                      : 'text-[var(--sea-ink-soft)]',
+                      ? 'text-[var(--accent)]'
+                      : 'text-[var(--ink-soft)]',
                   )}
                 >
                   {node.code}
@@ -64,14 +64,14 @@ export function TraceChain({ nodes, currentIndex, onNodeClick }: TraceChainProps
                   className={cn(
                     'text-sm truncate',
                     isCurrent
-                      ? 'text-[var(--sea-ink)] font-medium'
-                      : 'text-[var(--sea-ink-soft)]',
+                      ? 'text-[var(--ink)] font-medium'
+                      : 'text-[var(--ink-soft)]',
                   )}
                 >
                   {node.label}
                 </span>
                 {isCurrent && (
-                  <span className="ml-auto text-[var(--lagoon)] text-xs shrink-0">
+                  <span className="ml-auto text-[var(--accent)] text-xs shrink-0">
                     &#9664;
                   </span>
                 )}

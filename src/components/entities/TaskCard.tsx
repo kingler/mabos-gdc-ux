@@ -27,32 +27,32 @@ export function TaskCard({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-strong)] transition-colors">
-        <span className="text-[var(--lagoon)] text-sm">{'\u2610'}</span>
-        <span className="text-xs font-mono text-[var(--sea-ink-soft)]">{task.code}</span>
-        <span className="text-sm text-[var(--sea-ink)] font-medium flex-1 truncate">
+      <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-colors">
+        <span className="text-[var(--ink-soft)] text-sm">{'\u2610'}</span>
+        <span className="text-xs font-mono text-[var(--ink-soft)]">{task.code}</span>
+        <span className="text-sm text-[var(--ink)] font-medium flex-1 truncate">
           {task.name}
         </span>
-        <span className="text-xs font-mono text-[var(--sea-ink-soft)]">{modeBadge}</span>
+        <span className="text-xs font-mono text-[var(--ink-soft)]">{modeBadge}</span>
       </div>
     )
   }
 
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[var(--lagoon)] text-sm shrink-0">{'\u2610'}</span>
-          <span className="text-xs font-mono text-[var(--sea-ink-soft)]">{task.code}</span>
+          <span className="text-[var(--ink-soft)] text-sm shrink-0">{'\u2610'}</span>
+          <span className="text-xs font-mono text-[var(--ink-soft)]">{task.code}</span>
         </div>
-        <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--chip-bg)] text-[var(--sea-ink-soft)] border border-[var(--chip-line)]">
+        <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--ink-soft)] border border-[var(--line)]">
           {modeBadge}
         </span>
       </div>
 
       {/* Name */}
-      <p className="text-sm font-semibold text-[var(--sea-ink)] leading-snug">
+      <p className="text-sm font-semibold text-[var(--ink)] leading-snug">
         &ldquo;{task.name}&rdquo;
       </p>
 
@@ -69,12 +69,12 @@ export function TaskCard({
 
           {dependencies && dependencies.length > 0 && (
             <div className="space-y-1">
-              <span className="text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider">
+              <span className="text-xs text-[var(--ink-soft)] uppercase tracking-wider">
                 Depends on
               </span>
               <div className="space-y-0.5 pl-2">
                 {dependencies.map((dep) => (
-                  <div key={dep} className="text-sm text-[var(--sea-ink)] font-mono">
+                  <div key={dep} className="text-sm text-[var(--ink)] font-mono">
                     {'\u21B3'} {dep}
                   </div>
                 ))}
@@ -85,14 +85,14 @@ export function TaskCard({
           {((inputs && inputs.length > 0) || (outputs && outputs.length > 0)) && (
             <div className="space-y-1">
               {inputs && inputs.length > 0 && (
-                <div className="text-sm text-[var(--sea-ink)]">
-                  <span className="text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider mr-2">In:</span>
+                <div className="text-sm text-[var(--ink)]">
+                  <span className="text-xs text-[var(--ink-soft)] uppercase tracking-wider mr-2">In:</span>
                   <span className="font-mono text-xs">{inputs.join(', ')}</span>
                 </div>
               )}
               {outputs && outputs.length > 0 && (
-                <div className="text-sm text-[var(--sea-ink)]">
-                  <span className="text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider mr-2">Out:</span>
+                <div className="text-sm text-[var(--ink)]">
+                  <span className="text-xs text-[var(--ink-soft)] uppercase tracking-wider mr-2">Out:</span>
                   <span className="font-mono text-xs">{outputs.join(', ')}</span>
                 </div>
               )}
@@ -100,7 +100,7 @@ export function TaskCard({
           )}
 
           {actionCount !== undefined && (
-            <div className="text-sm text-[var(--sea-ink-soft)]">
+            <div className="text-sm text-[var(--ink-soft)]">
               {actionCount} action{actionCount !== 1 ? 's' : ''}
             </div>
           )}
@@ -129,7 +129,7 @@ export function TaskCard({
             setExpanded((prev) => !prev)
             actions?.onExpand?.(task.id)
           }}
-          className="ml-auto flex items-center gap-1 text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+          className="ml-auto flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
         >
           {expanded ? (
             <>
@@ -149,10 +149,10 @@ export function TaskCard({
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <span className="text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider shrink-0 w-20">
+      <span className="text-xs text-[var(--ink-soft)] uppercase tracking-wider shrink-0 w-20">
         {label}
       </span>
-      <span className="text-sm text-[var(--sea-ink)]">{value}</span>
+      <span className="text-sm text-[var(--ink)]">{value}</span>
     </div>
   )
 }
@@ -170,7 +170,7 @@ function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1 text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+      className="flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
     >
       {icon}
       {label}

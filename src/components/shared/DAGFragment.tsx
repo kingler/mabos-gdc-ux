@@ -66,7 +66,7 @@ export function DAGFragment({ nodes, edges, onOpenFullDAG }: DAGFragmentProps) {
   const layers = useMemo(() => layerize(nodes, edges), [nodes, edges])
 
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] overflow-hidden">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden">
       <div className="px-4 py-3 overflow-x-auto">
         <div className="flex items-center gap-2 min-w-max">
           {layers.map((layer, li) => (
@@ -79,8 +79,8 @@ export function DAGFragment({ nodes, edges, onOpenFullDAG }: DAGFragmentProps) {
                     className={cn(
                       'rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap border',
                       node.isCriticalPath
-                        ? 'border-[var(--lagoon)] bg-[rgba(79,184,178,0.12)] text-[var(--lagoon-deep)]'
-                        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)]',
+                        ? 'border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)]'
+                        : 'border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)]',
                     )}
                   >
                     {node.label}
@@ -90,7 +90,7 @@ export function DAGFragment({ nodes, edges, onOpenFullDAG }: DAGFragmentProps) {
 
               {/* Arrow between layers */}
               {li < layers.length - 1 && (
-                <ArrowRight className="h-4 w-4 text-[var(--sea-ink-soft)] shrink-0" />
+                <ArrowRight className="h-4 w-4 text-[var(--ink-soft)] shrink-0" />
               )}
             </div>
           ))}
@@ -103,7 +103,7 @@ export function DAGFragment({ nodes, edges, onOpenFullDAG }: DAGFragmentProps) {
           <button
             type="button"
             onClick={onOpenFullDAG}
-            className="text-xs font-medium text-[var(--lagoon)] hover:text-[var(--lagoon-deep)] transition-colors cursor-pointer"
+            className="text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             Open full DAG &rarr;
           </button>

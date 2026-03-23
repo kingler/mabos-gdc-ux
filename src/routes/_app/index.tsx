@@ -39,7 +39,7 @@ function StatCard({
     <Link
       to={to}
       className={cn(
-        'rise-in group flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5',
+        'rise-in group flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-5',
         'transition-shadow hover:shadow-md',
       )}
       style={{ animationDelay: `${delay}ms` }}
@@ -48,9 +48,9 @@ function StatCard({
         <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', accentColor)}>
           <Icon className="h-5 w-5 text-white" />
         </div>
-        <span className="text-sm font-medium text-[var(--sea-ink-soft)]">{label}</span>
+        <span className="text-sm font-medium text-[var(--ink-soft)]">{label}</span>
       </div>
-      <span className="text-3xl font-bold text-[var(--sea-ink)]">{count}</span>
+      <span className="text-3xl font-bold text-[var(--ink)]">{count}</span>
     </Link>
   )
 }
@@ -68,22 +68,22 @@ function CategoryBarChart({
     <div className="flex flex-col gap-3">
       {data.map((item) => (
         <div key={item.code} className="flex items-center gap-3">
-          <span className="w-16 shrink-0 text-right text-xs font-semibold uppercase tracking-wide text-[var(--sea-ink-soft)]">
+          <span className="w-16 shrink-0 text-right text-xs font-semibold uppercase tracking-wide text-[var(--ink-soft)]">
             {item.code}
           </span>
           <div className="relative h-7 flex-1 overflow-hidden rounded-md bg-[var(--line)]">
             <div
-              className="h-full rounded-md bg-[var(--lagoon)] transition-all duration-700 ease-out"
+              className="h-full rounded-md bg-[var(--accent)] transition-all duration-700 ease-out"
               style={{ width: `${(item.count / maxCount) * 100}%` }}
             />
           </div>
-          <span className="w-8 text-right text-sm font-semibold text-[var(--sea-ink)]">
+          <span className="w-8 text-right text-sm font-semibold text-[var(--ink)]">
             {item.count}
           </span>
         </div>
       ))}
       {data.length === 0 && (
-        <p className="text-sm text-[var(--sea-ink-soft)]">No categories yet.</p>
+        <p className="text-sm text-[var(--ink-soft)]">No categories yet.</p>
       )}
     </div>
   )
@@ -123,14 +123,14 @@ function PriorityBreakdown({
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <span className="w-10 text-right text-sm font-semibold text-[var(--sea-ink)]">
+            <span className="w-10 text-right text-sm font-semibold text-[var(--ink)]">
               {item.count}
             </span>
           </div>
         )
       })}
       {data.length === 0 && (
-        <p className="text-sm text-[var(--sea-ink-soft)]">No goals yet.</p>
+        <p className="text-sm text-[var(--ink-soft)]">No goals yet.</p>
       )}
     </div>
   )
@@ -152,7 +152,7 @@ function DashboardPage() {
   if (isLoading || !data) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--lagoon)] border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
       </div>
     )
   }
@@ -161,8 +161,8 @@ function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-8 p-6">
       {/* Header */}
       <div className="rise-in">
-        <h1 className="text-2xl font-bold text-[var(--sea-ink)]">Dashboard</h1>
-        <p className="mt-1 text-sm text-[var(--sea-ink-soft)]">
+        <h1 className="text-2xl font-bold text-[var(--ink)]">Dashboard</h1>
+        <p className="mt-1 text-sm text-[var(--ink-soft)]">
           Overview of your goal decomposition system
         </p>
       </div>
@@ -174,7 +174,7 @@ function DashboardPage() {
           label="Goals"
           count={data.totals.goals}
           to="/goals"
-          accentColor="bg-[var(--lagoon)]"
+          accentColor="bg-[var(--accent)]"
           delay={0}
         />
         <StatCard
@@ -207,10 +207,10 @@ function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Goals by Category */}
         <div
-          className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
+          className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-6"
           style={{ animationDelay: '200ms' }}
         >
-          <h2 className="mb-4 text-lg font-semibold text-[var(--sea-ink)]">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink)]">
             Goals by Category
           </h2>
           <CategoryBarChart data={data.goalsByCategory} />
@@ -218,10 +218,10 @@ function DashboardPage() {
 
         {/* Goals by Priority */}
         <div
-          className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
+          className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-6"
           style={{ animationDelay: '250ms' }}
         >
-          <h2 className="mb-4 text-lg font-semibold text-[var(--sea-ink)]">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--ink)]">
             Goals by Priority
           </h2>
           <PriorityBreakdown data={data.goalsByPriority} />
@@ -230,23 +230,23 @@ function DashboardPage() {
 
       {/* Row 3: Quick Actions */}
       <div
-        className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
+        className="rise-in rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-6"
         style={{ animationDelay: '300ms' }}
       >
-        <h2 className="mb-4 text-lg font-semibold text-[var(--sea-ink)]">
+        <h2 className="mb-4 text-lg font-semibold text-[var(--ink)]">
           Quick Actions
         </h2>
         <div className="flex flex-wrap gap-3">
           <Link
             to="/goals"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--lagoon)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
           >
             <Plus className="h-4 w-4" />
             New Goal
           </Link>
           <Link
             to="/chat"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--sea-ink)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
           >
             <MessageSquare className="h-4 w-4" />
             Open Chat
@@ -255,7 +255,7 @@ function DashboardPage() {
             type="button"
             onClick={() => seedMutation.mutate()}
             disabled={seedMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--sea-ink)] transition-colors hover:bg-[var(--line)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line)] disabled:opacity-50"
           >
             <Database className="h-4 w-4" />
             {seedMutation.isPending ? 'Seeding...' : 'Seed Database'}

@@ -30,17 +30,17 @@ export function ChatMessage({ message }: ChatMessageProps) {
     <div
       className={cn(
         'flex gap-3 px-4 py-3 animate-[fadeSlideIn_0.3s_ease-out]',
-        isUser && 'bg-[var(--surface-strong)]/40',
+        isUser && 'bg-[var(--surface-2)]/40',
       )}
     >
       {/* Role indicator */}
       <div className="shrink-0 pt-0.5">
         {isUser ? (
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--chip-bg)] border border-[var(--chip-line)]">
-            <User className="h-4 w-4 text-[var(--sea-ink-soft)]" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-2)] border border-[var(--line)]">
+            <User className="h-4 w-4 text-[var(--ink-soft)]" />
           </div>
         ) : (
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--lagoon)] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-white">
             <Bot className="h-4 w-4" />
           </div>
         )}
@@ -50,16 +50,16 @@ export function ChatMessage({ message }: ChatMessageProps) {
       <div className="min-w-0 flex-1 space-y-2">
         {/* Role label */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[var(--sea-ink)]">
+          <span className="text-xs font-semibold text-[var(--ink)]">
             {isUser ? 'You' : isAssistant ? 'Agent' : 'System'}
           </span>
-          <span className="text-xs text-[var(--sea-ink-soft)]">
+          <span className="text-xs text-[var(--ink-soft)]">
             {formatRelativeTime(message.createdAt)}
           </span>
         </div>
 
         {/* Markdown content (simple whitespace-preserving) */}
-        <div className="text-sm leading-relaxed text-[var(--sea-ink)] whitespace-pre-wrap break-words">
+        <div className="text-sm leading-relaxed text-[var(--ink)] whitespace-pre-wrap break-words">
           {message.contentMarkdown}
         </div>
 

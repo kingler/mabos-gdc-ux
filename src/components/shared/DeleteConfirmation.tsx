@@ -21,17 +21,17 @@ export function DeleteConfirmation({
   onCancel,
 }: DeleteConfirmationProps) {
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] overflow-hidden border-l-4 border-l-red-500">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden border-l-4 border-l-red-500">
       {/* Warning header */}
       <div className="flex items-start gap-3 px-4 py-4">
         <div className="mt-0.5 rounded-full bg-red-100 p-2 dark:bg-red-900/30">
           <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-[var(--sea-ink)]">
+          <h3 className="text-sm font-semibold text-[var(--ink)]">
             Delete {entityCode} &lsquo;{entityName}&rsquo;?
           </h3>
-          <p className="mt-1 text-sm text-[var(--sea-ink-soft)]">
+          <p className="mt-1 text-sm text-[var(--ink-soft)]">
             This action cannot be undone.
           </p>
         </div>
@@ -73,7 +73,7 @@ export function DeleteConfirmation({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--sea-ink-soft)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
             Cancel

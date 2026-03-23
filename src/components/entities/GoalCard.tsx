@@ -33,10 +33,10 @@ export function GoalCard({ goal, category, compact = false, actions }: GoalCardP
 
   if (compact) {
     return (
-      <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-strong)] transition-colors">
-        <span className="text-[var(--lagoon)] text-sm">{typeIcon}</span>
-        <span className="text-xs font-mono text-[var(--sea-ink-soft)]">{goal.code}</span>
-        <span className="text-sm text-[var(--sea-ink)] font-medium flex-1 truncate">
+      <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-colors">
+        <span className="text-[var(--ink-soft)] text-sm">{typeIcon}</span>
+        <span className="text-xs font-mono text-[var(--ink-soft)]">{goal.code}</span>
+        <span className="text-sm text-[var(--ink)] font-medium flex-1 truncate">
           {goal.statement}
         </span>
         <PriorityBadge priority={goal.priority} />
@@ -45,18 +45,18 @@ export function GoalCard({ goal, category, compact = false, actions }: GoalCardP
   }
 
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4 space-y-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[var(--lagoon)] text-sm shrink-0">{typeIcon}</span>
-          <span className="text-xs font-mono text-[var(--sea-ink-soft)]">{goal.code}</span>
+          <span className="text-[var(--ink-soft)] text-sm shrink-0">{typeIcon}</span>
+          <span className="text-xs font-mono text-[var(--ink-soft)]">{goal.code}</span>
         </div>
         <PriorityBadge priority={goal.priority} />
       </div>
 
       {/* Statement */}
-      <p className="text-sm font-semibold text-[var(--sea-ink)] leading-snug">
+      <p className="text-sm font-semibold text-[var(--ink)] leading-snug">
         {goal.statement}
       </p>
 
@@ -101,7 +101,7 @@ export function GoalCard({ goal, category, compact = false, actions }: GoalCardP
             setExpanded((prev) => !prev)
             actions?.onExpand?.(goal.id)
           }}
-          className="ml-auto flex items-center gap-1 text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+          className="ml-auto flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
         >
           {expanded ? (
             <>
@@ -121,10 +121,10 @@ export function GoalCard({ goal, category, compact = false, actions }: GoalCardP
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <span className="text-xs text-[var(--sea-ink-soft)] uppercase tracking-wider shrink-0 w-20">
+      <span className="text-xs text-[var(--ink-soft)] uppercase tracking-wider shrink-0 w-20">
         {label}
       </span>
-      <span className="text-sm text-[var(--sea-ink)]">{value}</span>
+      <span className="text-sm text-[var(--ink)]">{value}</span>
     </div>
   )
 }
@@ -142,7 +142,7 @@ function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1 text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+      className="flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
     >
       {icon}
       {label}

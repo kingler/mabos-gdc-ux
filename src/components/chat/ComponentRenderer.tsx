@@ -26,9 +26,9 @@ interface ComponentRendererProps {
 
 function LoadingShell() {
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-      <Loader2 className="h-4 w-4 animate-spin text-[var(--lagoon)]" />
-      <span className="text-sm text-[var(--sea-ink-soft)]">Loading...</span>
+    <div className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4">
+      <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+      <span className="text-sm text-[var(--ink-soft)]">Loading...</span>
     </div>
   )
 }
@@ -51,13 +51,13 @@ function PlaceholderCard({
   description: string
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-strong)] text-[var(--sea-ink-soft)]">
+    <div className="flex items-center gap-3 rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)] p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-2)] text-[var(--ink-soft)]">
         {icon}
       </div>
       <div>
-        <div className="text-sm font-medium text-[var(--sea-ink)]">{label}</div>
-        <div className="text-xs text-[var(--sea-ink-soft)]">{description}</div>
+        <div className="text-sm font-medium text-[var(--ink)]">{label}</div>
+        <div className="text-xs text-[var(--ink-soft)]">{description}</div>
       </div>
     </div>
   )

@@ -64,16 +64,16 @@ export function PlanTaskActionTree({
       <button
         type="button"
         onClick={() => setExpandedPlan((p) => !p)}
-        className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--surface-strong)] transition-colors"
+        className="flex items-center gap-2 w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--surface-2)] transition-colors"
       >
         {expandedPlan ? (
-          <ChevronDown className="w-3.5 h-3.5 text-[var(--sea-ink-soft)] shrink-0" />
+          <ChevronDown className="w-3.5 h-3.5 text-[var(--ink-soft)] shrink-0" />
         ) : (
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--sea-ink-soft)] shrink-0" />
+          <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-soft)] shrink-0" />
         )}
-        <span className="text-[var(--lagoon)]">{'\u2261'}</span>
-        <span className="text-[var(--sea-ink-soft)]">{plan.code}</span>
-        <span className="text-[var(--sea-ink)] font-medium truncate">
+        <span className="text-[var(--ink-soft)]">{'\u2261'}</span>
+        <span className="text-[var(--ink-soft)]">{plan.code}</span>
+        <span className="text-[var(--ink)] font-medium truncate">
           {plan.name}
         </span>
       </button>
@@ -86,11 +86,11 @@ export function PlanTaskActionTree({
               {/* Phase join separator (between phases, not before first) */}
               {phaseIndex > 0 && (
                 <div className="flex items-center gap-2 pl-4 py-1">
-                  <span className="text-[var(--sea-ink-soft)] text-xs">
+                  <span className="text-[var(--ink-soft)] text-xs">
                     {'\u251C\u2500\u2500'}
                   </span>
                   <span className="flex-1 border-t border-dashed border-[var(--line)]" />
-                  <span className="text-xs text-[var(--sea-ink-soft)] pr-2">
+                  <span className="text-xs text-[var(--ink-soft)] pr-2">
                     join
                   </span>
                   <span className="flex-1 border-t border-dashed border-[var(--line)]" />
@@ -116,14 +116,14 @@ export function PlanTaskActionTree({
                       <button
                         type="button"
                         onClick={() => toggleTask(task.id)}
-                        className="flex items-center gap-1.5 px-1 py-1 rounded hover:bg-[var(--surface-strong)] transition-colors shrink-0"
+                        className="flex items-center gap-1.5 px-1 py-1 rounded hover:bg-[var(--surface-2)] transition-colors shrink-0"
                       >
                         {isTaskExpanded ? (
-                          <ChevronDown className="w-3 h-3 text-[var(--sea-ink-soft)]" />
+                          <ChevronDown className="w-3 h-3 text-[var(--ink-soft)]" />
                         ) : (
-                          <ChevronRight className="w-3 h-3 text-[var(--sea-ink-soft)]" />
+                          <ChevronRight className="w-3 h-3 text-[var(--ink-soft)]" />
                         )}
-                        <span className="text-[var(--lagoon)]">
+                        <span className="text-[var(--ink-soft)]">
                           {'\u2610'}
                         </span>
                       </button>
@@ -131,18 +131,18 @@ export function PlanTaskActionTree({
                         type="button"
                         onClick={() => onTaskClick?.(task.id)}
                         className={cn(
-                          'flex items-center gap-1.5 flex-1 min-w-0 px-1 py-1 rounded hover:bg-[var(--surface-strong)] transition-colors text-left',
+                          'flex items-center gap-1.5 flex-1 min-w-0 px-1 py-1 rounded hover:bg-[var(--surface-2)] transition-colors text-left',
                           onTaskClick && 'cursor-pointer',
                         )}
                       >
-                        <span className="text-[var(--sea-ink-soft)] text-xs">
+                        <span className="text-[var(--ink-soft)] text-xs">
                           {task.code}
                         </span>
-                        <span className="text-[var(--sea-ink)] truncate">
+                        <span className="text-[var(--ink)] truncate">
                           {task.name}
                         </span>
                         {modeBadge && (
-                          <span className="text-[var(--sea-ink-soft)] text-xs shrink-0">
+                          <span className="text-[var(--ink-soft)] text-xs shrink-0">
                             {modeBadge}
                           </span>
                         )}
@@ -174,17 +174,17 @@ export function PlanTaskActionTree({
                                   type="button"
                                   onClick={() => onActionClick?.(action.id)}
                                   className={cn(
-                                    'flex items-center gap-1.5 flex-1 min-w-0 px-1 py-0.5 rounded hover:bg-[var(--surface-strong)] transition-colors text-left',
+                                    'flex items-center gap-1.5 flex-1 min-w-0 px-1 py-0.5 rounded hover:bg-[var(--surface-2)] transition-colors text-left',
                                     onActionClick && 'cursor-pointer',
                                   )}
                                 >
                                   <span className="text-amber-500 text-xs shrink-0">
                                     {'\u26A1'}
                                   </span>
-                                  <span className="text-[var(--sea-ink-soft)] text-xs">
+                                  <span className="text-[var(--ink-soft)] text-xs">
                                     ACT
                                   </span>
-                                  <span className="text-[var(--sea-ink)] text-xs truncate">
+                                  <span className="text-[var(--ink)] text-xs truncate">
                                     {action.name}
                                   </span>
                                 </button>
@@ -202,7 +202,7 @@ export function PlanTaskActionTree({
       )}
 
       {/* Summary */}
-      <div className="mt-3 pt-2 border-t border-[var(--line)] text-xs text-[var(--sea-ink-soft)] pl-2">
+      <div className="mt-3 pt-2 border-t border-[var(--line)] text-xs text-[var(--ink-soft)] pl-2">
         {tasks.length} task{tasks.length !== 1 ? 's' : ''} &middot;{' '}
         {totalActions} action{totalActions !== 1 ? 's' : ''} total
       </div>

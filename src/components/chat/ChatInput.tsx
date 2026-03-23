@@ -55,7 +55,7 @@ export function ChatInput({ threadId, onSendComplete }: ChatInputProps) {
   }
 
   return (
-    <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+    <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface-1)] px-4 py-3">
       <div className="flex items-end gap-2">
         <textarea
           ref={textareaRef}
@@ -66,9 +66,9 @@ export function ChatInput({ threadId, onSendComplete }: ChatInputProps) {
           disabled={mutation.isPending}
           rows={1}
           className={cn(
-            'flex-1 resize-none rounded-lg border border-[var(--line)] bg-[var(--surface-strong)] px-3 py-2',
-            'text-sm text-[var(--sea-ink)] placeholder:text-[var(--sea-ink-soft)]',
-            'focus:outline-none focus:ring-2 focus:ring-[var(--lagoon)]/40 focus:border-[var(--lagoon)]',
+            'flex-1 resize-none rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2',
+            'text-sm text-[var(--ink)] placeholder:text-[var(--ink-soft)]',
+            'focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 focus:border-[var(--accent)]',
             'transition-colors',
             'disabled:opacity-50',
           )}
@@ -82,8 +82,8 @@ export function ChatInput({ threadId, onSendComplete }: ChatInputProps) {
           className={cn(
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
             canSend
-              ? 'bg-[var(--lagoon)] text-white hover:bg-[var(--lagoon-deep)]'
-              : 'bg-[var(--surface-strong)] text-[var(--sea-ink-soft)]',
+              ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent)]'
+              : 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
           )}
           title="Send message"
         >

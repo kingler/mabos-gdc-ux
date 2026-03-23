@@ -56,20 +56,20 @@ export function EntityList<T extends { id: string }>({
               <button
                 type="button"
                 onClick={toggleAll}
-                className="text-xs text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+                className="text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
               >
                 {allSelected ? 'Deselect all' : 'Select all'}
               </button>
             )}
             {title && (
-              <h3 className="text-sm font-semibold text-[var(--sea-ink)]">{title}</h3>
+              <h3 className="text-sm font-semibold text-[var(--ink)]">{title}</h3>
             )}
           </div>
           {onAdd && (
             <button
               type="button"
               onClick={onAdd}
-              className="flex items-center gap-1 text-xs font-medium text-[var(--lagoon-deep)] hover:text-[var(--lagoon)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+              className="flex items-center gap-1 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add
@@ -80,7 +80,7 @@ export function EntityList<T extends { id: string }>({
 
       {/* Items */}
       {items.length === 0 ? (
-        <div className="text-sm text-[var(--sea-ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface)]">
+        <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)]">
           {emptyMessage}
         </div>
       ) : (
@@ -92,7 +92,7 @@ export function EntityList<T extends { id: string }>({
                   type="checkbox"
                   checked={selectedIds.has(item.id)}
                   onChange={() => toggleItem(item.id)}
-                  className="mt-2.5 shrink-0 accent-[var(--lagoon)]"
+                  className="mt-2.5 shrink-0 accent-[var(--accent)]"
                 />
               )}
               <div className="flex-1 min-w-0">{renderItem(item, index)}</div>

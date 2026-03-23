@@ -49,14 +49,14 @@ function NavItem({
       activeOptions={{ exact: item.to === '/' }}
       className={cn(
         'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-        'text-[var(--sea-ink-soft)] hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]',
+        'text-[var(--ink-soft)] hover:bg-[var(--surface-3)] hover:text-[var(--ink)]',
         collapsed && 'justify-center px-2',
-        'primary' in item && item.primary && 'text-[var(--lagoon-deep)]',
+        'primary' in item && item.primary && 'text-[var(--accent)]',
       )}
       activeProps={{
         className: cn(
-          'bg-[rgba(79,184,178,0.12)] text-[var(--lagoon-deep)] hover:bg-[rgba(79,184,178,0.18)]',
-          '[&]:text-[var(--lagoon-deep)]',
+          'bg-[var(--sidebar-active)] text-[var(--ink)] hover:bg-[var(--sidebar-active)]',
+          '[&]:text-[var(--ink)]',
         ),
       }}
       title={collapsed ? item.label : undefined}
@@ -72,7 +72,7 @@ function SectionLabel({ collapsed, children }: { collapsed: boolean; children: R
     return <div className="mx-auto my-1 h-px w-6 bg-[var(--line)]" />
   }
   return (
-    <div className="px-3 pb-1 pt-3 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[var(--sea-ink-soft)] opacity-60">
+    <div className="px-3 pb-1 pt-3 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[var(--ink-soft)] opacity-60">
       {children}
     </div>
   )
@@ -91,19 +91,19 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'flex h-screen flex-col border-r border-[var(--line)] bg-[var(--surface-strong)] transition-[width] duration-200',
+        'flex h-screen flex-col border-r border-[var(--line)] bg-[var(--sidebar-bg)] transition-[width] duration-200',
         collapsed ? 'w-[60px]' : 'w-[240px]',
       )}
     >
       {/* Branding */}
       <div className={cn('flex items-center gap-2 px-4 py-5', collapsed && 'justify-center px-2')}>
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--lagoon)] text-sm font-extrabold text-white">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-sm font-extrabold text-white">
           G
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <div className="text-sm font-bold text-[var(--sea-ink)]">GDC</div>
-            <div className="truncate text-[0.65rem] text-[var(--sea-ink-soft)]">
+            <div className="text-sm font-bold text-[var(--ink)]">GDC</div>
+            <div className="truncate text-[0.65rem] text-[var(--ink-soft)]">
               Goal Decomposition
             </div>
           </div>
@@ -135,7 +135,7 @@ export function Sidebar() {
           onClick={() => setCollapsed((prev) => !prev)}
           className={cn(
             'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-            'text-[var(--sea-ink-soft)] hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]',
+            'text-[var(--ink-soft)] hover:bg-[var(--surface-3)] hover:text-[var(--ink)]',
             collapsed && 'justify-center px-2',
           )}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

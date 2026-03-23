@@ -56,16 +56,16 @@ function TasksPage() {
   return (
     <div className="flex h-full">
       {/* ── Left panel ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface)]">
+      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Filter bar */}
         <div className="p-3 space-y-2 border-b border-[var(--line)]">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--sea-ink)]">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">
               Tasks
             </h2>
             <button
               type="button"
-              className="flex items-center gap-1 text-xs font-medium text-[var(--lagoon-deep)] hover:text-[var(--lagoon)] px-2 py-1 rounded-md hover:bg-[var(--surface-strong)] transition-colors"
+              className="flex items-center gap-1 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-2 py-1 rounded-md hover:bg-[var(--surface-2)] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               New Task
@@ -76,7 +76,7 @@ function TasksPage() {
           <select
             value={planFilter}
             onChange={(e) => setPlanFilter(e.target.value)}
-            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--lagoon)]"
+            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="">All Plans</option>
             {plans?.map((p) => (
@@ -90,7 +90,7 @@ function TasksPage() {
           <select
             value={agentFilter}
             onChange={(e) => setAgentFilter(e.target.value)}
-            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--lagoon)]"
+            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="">All Agent Types</option>
             {agentTypes.map((type) => (
@@ -104,7 +104,7 @@ function TasksPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--sea-ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--lagoon)]"
+            className="w-full text-xs rounded-lg border border-[var(--line)] bg-[var(--surface-1)] text-[var(--ink)] px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
           >
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
@@ -117,12 +117,12 @@ function TasksPage() {
         {/* Task list */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {isLoading && (
-            <div className="text-sm text-[var(--sea-ink-soft)] py-6 text-center">
+            <div className="text-sm text-[var(--ink-soft)] py-6 text-center">
               Loading tasks...
             </div>
           )}
           {!isLoading && (!tasks || tasks.length === 0) && (
-            <div className="text-sm text-[var(--sea-ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
+            <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
               No tasks found.
             </div>
           )}
@@ -133,7 +133,7 @@ function TasksPage() {
               onClick={() => setSelectedTaskId(task.id)}
               className={`w-full text-left rounded-lg transition-colors ${
                 selectedTaskId === task.id
-                  ? 'ring-2 ring-[var(--lagoon)] ring-offset-1'
+                  ? 'ring-2 ring-[var(--accent)] ring-offset-1'
                   : ''
               }`}
             >
@@ -147,7 +147,7 @@ function TasksPage() {
       <div className="flex-1 overflow-y-auto p-6">
         {!selectedTask ? (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center text-[var(--sea-ink-soft)]">
+            <div className="text-center text-[var(--ink-soft)]">
               <p className="text-lg font-medium">No task selected</p>
               <p className="text-sm mt-1">
                 Select a task from the list to view details.
@@ -173,7 +173,7 @@ function TasksPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="flex items-center gap-1.5 text-xs font-medium text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-strong)] transition-colors"
+                className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Edit Task
@@ -191,15 +191,15 @@ function TasksPage() {
             {/* Dependencies section */}
             {selectedTaskDetail?.dependencies &&
               selectedTaskDetail.dependencies.length > 0 && (
-                <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-                  <h3 className="text-sm font-semibold text-[var(--sea-ink)] mb-2">
+                <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4">
+                  <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
                     Dependencies
                   </h3>
                   <div className="space-y-1">
                     {selectedTaskDetail.dependencies.map((dep) => (
                       <div
                         key={dep.dependsOnTaskId}
-                        className="text-sm font-mono text-[var(--sea-ink)] pl-2"
+                        className="text-sm font-mono text-[var(--ink)] pl-2"
                       >
                         {'\u21B3'} {dep.dependsOnTaskId}
                       </div>
@@ -209,12 +209,12 @@ function TasksPage() {
               )}
 
             {/* Actions list */}
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-              <h3 className="text-sm font-semibold text-[var(--sea-ink)] mb-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] p-4">
+              <h3 className="text-sm font-semibold text-[var(--ink)] mb-3">
                 Actions ({taskActions?.length ?? 0})
               </h3>
               {!taskActions || taskActions.length === 0 ? (
-                <div className="text-sm text-[var(--sea-ink-soft)] py-4 text-center rounded-lg border border-dashed border-[var(--line)]">
+                <div className="text-sm text-[var(--ink-soft)] py-4 text-center rounded-lg border border-dashed border-[var(--line)]">
                   No actions for this task.
                 </div>
               ) : (

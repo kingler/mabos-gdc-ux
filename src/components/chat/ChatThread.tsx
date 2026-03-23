@@ -10,11 +10,11 @@ interface ChatThreadProps {
 function SkeletonMessage() {
   return (
     <div className="flex gap-3 px-4 py-3 animate-pulse">
-      <div className="h-8 w-8 shrink-0 rounded-full bg-[var(--surface-strong)]" />
+      <div className="h-8 w-8 shrink-0 rounded-full bg-[var(--surface-2)]" />
       <div className="flex-1 space-y-2">
-        <div className="h-3 w-20 rounded bg-[var(--surface-strong)]" />
-        <div className="h-4 w-3/4 rounded bg-[var(--surface-strong)]" />
-        <div className="h-4 w-1/2 rounded bg-[var(--surface-strong)]" />
+        <div className="h-3 w-20 rounded bg-[var(--surface-2)]" />
+        <div className="h-4 w-3/4 rounded bg-[var(--surface-2)]" />
+        <div className="h-4 w-1/2 rounded bg-[var(--surface-2)]" />
       </div>
     </div>
   )
@@ -47,7 +47,7 @@ export function ChatThread({ threadId }: ChatThreadProps) {
       <div className="flex flex-1 items-center justify-center">
         <div className="text-center space-y-2">
           <p className="text-sm text-red-500">Failed to load conversation</p>
-          <p className="text-xs text-[var(--sea-ink-soft)]">
+          <p className="text-xs text-[var(--ink-soft)]">
             {error instanceof Error ? error.message : 'Unknown error'}
           </p>
         </div>
@@ -59,14 +59,14 @@ export function ChatThread({ threadId }: ChatThreadProps) {
     return (
       <div ref={scrollRef} className="flex flex-1 items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-strong)]">
-            <MessageSquare className="h-6 w-6 text-[var(--sea-ink-soft)]" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--surface-2)]">
+            <MessageSquare className="h-6 w-6 text-[var(--ink-soft)]" />
           </div>
           <div>
-            <p className="text-sm font-medium text-[var(--sea-ink)]">
+            <p className="text-sm font-medium text-[var(--ink)]">
               Start a conversation
             </p>
-            <p className="text-xs text-[var(--sea-ink-soft)] mt-1">
+            <p className="text-xs text-[var(--ink-soft)] mt-1">
               Type a message below to get started
             </p>
           </div>

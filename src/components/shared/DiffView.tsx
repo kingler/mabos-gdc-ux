@@ -21,10 +21,10 @@ function formatValue(v: string | number | null | undefined): string {
 
 export function DiffView({ entityCode, fields, onApply, onRevert }: DiffViewProps) {
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] overflow-hidden">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]">
-        <span className="text-sm font-semibold text-[var(--sea-ink)]">
+      <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--surface-1)]">
+        <span className="text-sm font-semibold text-[var(--ink)]">
           Changes to {entityCode}
         </span>
       </div>
@@ -37,12 +37,12 @@ export function DiffView({ entityCode, fields, onApply, onRevert }: DiffViewProp
 
           return (
             <div key={field.label} className="px-4 py-2.5">
-              <div className="text-xs font-medium text-[var(--sea-ink-soft)] uppercase tracking-wider mb-1.5">
+              <div className="text-xs font-medium text-[var(--ink-soft)] uppercase tracking-wider mb-1.5">
                 {field.label}
               </div>
 
               {unchanged ? (
-                <div className="text-sm text-[var(--sea-ink-soft)] italic">
+                <div className="text-sm text-[var(--ink-soft)] italic">
                   unchanged — {formatValue(field.oldValue)}
                 </div>
               ) : (
@@ -76,7 +76,7 @@ export function DiffView({ entityCode, fields, onApply, onRevert }: DiffViewProp
           <button
             type="button"
             onClick={onApply}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--palm)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             <Check className="h-4 w-4" />
             Apply
@@ -86,7 +86,7 @@ export function DiffView({ entityCode, fields, onApply, onRevert }: DiffViewProp
           <button
             type="button"
             onClick={onRevert}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--sea-ink-soft)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
             <Undo2 className="h-4 w-4" />
             Revert

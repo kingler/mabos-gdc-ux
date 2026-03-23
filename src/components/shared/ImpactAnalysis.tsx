@@ -38,11 +38,11 @@ export function ImpactAnalysis({
   onKeepAsIs,
 }: ImpactAnalysisProps) {
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-strong)] overflow-hidden">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--surface)]">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--surface-1)]">
         <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-        <span className="text-sm font-semibold text-[var(--sea-ink)]">
+        <span className="text-sm font-semibold text-[var(--ink)]">
           Impact Analysis — {entityCode}
         </span>
       </div>
@@ -73,7 +73,7 @@ export function ImpactAnalysis({
           <button
             type="button"
             onClick={onRecalculate}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--lagoon)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
           >
             Yes, recalculate
           </button>
@@ -82,7 +82,7 @@ export function ImpactAnalysis({
           <button
             type="button"
             onClick={onKeepAsIs}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--sea-ink-soft)] hover:bg-[var(--surface-strong)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
             No, keep as-is
           </button>
