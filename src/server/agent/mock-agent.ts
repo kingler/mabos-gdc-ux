@@ -1,4 +1,4 @@
-import type { AgentResponse, ChatComponentRef } from './types'
+import type { AgentResponse } from './types'
 
 class MockAgentService {
   processMessage(userMessage: string): AgentResponse {

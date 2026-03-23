@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ChatComponent } from '#/server/db/schema'
 import { getGoal } from '#/server/functions/goals'
 import { getGoals } from '#/server/functions/goals'
@@ -8,9 +8,17 @@ import { getTask } from '#/server/functions/tasks'
 import { getTasks } from '#/server/functions/tasks'
 import { getAction } from '#/server/functions/actions'
 import { getActions } from '#/server/functions/actions'
+import { updateGoal, deleteGoal } from '#/server/functions/goals'
+import { updatePlan, deletePlan } from '#/server/functions/plans'
+import { updateTask, deleteTask } from '#/server/functions/tasks'
+import { updateAction, deleteAction } from '#/server/functions/actions'
 import { GoalCard, PlanCard, TaskCard, ActionCard, EntityList } from '#/components/entities'
+import { DiffView } from '#/components/shared/DiffView'
+import { DeleteConfirmation } from '#/components/shared/DeleteConfirmation'
+import { TraceChain } from '#/components/shared/TraceChain'
+import { BatchApproval } from '#/components/shared/BatchApproval'
 import type { Goal, Plan, Task, Action } from '#/lib/types'
-import { Loader2, GitCompareArrows, Trash2, Network, TreePine } from 'lucide-react'
+import { Loader2, TreePine } from 'lucide-react'
 
 interface ComponentRendererProps {
   component: ChatComponent
@@ -58,47 +66,166 @@ function PlaceholderCard({
 // ─── Single entity renderers ───────────────────────────────────────────────
 
 function GoalCardRenderer({ entityId }: { entityId: string }) {
+  const queryClient = useQueryClient()
   const { data, isLoading, error } = useQuery({
     queryKey: ['goal', entityId],
     queryFn: () => getGoal({ data: entityId }),
   })
 
+  const updateMutation = useMutation({
+    mutationFn: (updates: Parameters<typeof updateGoal>[0]['data']) =>
+      updateGoal({ data: updates }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['goals'] })
+      void queryClient.invalidateQueries({ queryKey: ['goal', entityId] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteGoal({ data: id }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['goals'] })
+    },
+  })
+
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load goal" />
-  return <GoalCard goal={data} />
+  return (
+    <GoalCard
+      goal={data}
+      actions={{
+        onEdit: (id) => {
+          // Trigger edit — for now marks the goal as active to signal intent
+          updateMutation.mutate({ id, status: 'active' })
+        },
+        onDelete: (id) => {
+          deleteMutation.mutate(id)
+        },
+      }}
+    />
+  )
 }
 
 function PlanCardRenderer({ entityId }: { entityId: string }) {
+  const queryClient = useQueryClient()
   const { data, isLoading, error } = useQuery({
     queryKey: ['plan', entityId],
     queryFn: () => getPlan({ data: entityId }),
   })
 
+  const updateMutation = useMutation({
+    mutationFn: (updates: Parameters<typeof updatePlan>[0]['data']) =>
+      updatePlan({ data: updates }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      void queryClient.invalidateQueries({ queryKey: ['plan', entityId] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deletePlan({ data: id }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['plans'] })
+    },
+  })
+
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load plan" />
-  return <PlanCard plan={data} stepCount={data.steps?.length} />
+  return (
+    <PlanCard
+      plan={data}
+      stepCount={data.steps?.length}
+      actions={{
+        onEdit: (id) => {
+          updateMutation.mutate({ id, status: 'active' })
+        },
+        onDelete: (id) => {
+          deleteMutation.mutate(id)
+        },
+      }}
+    />
+  )
 }
 
 function TaskCardRenderer({ entityId }: { entityId: string }) {
+  const queryClient = useQueryClient()
   const { data, isLoading, error } = useQuery({
     queryKey: ['task', entityId],
     queryFn: () => getTask({ data: entityId }),
   })
 
+  const updateMutation = useMutation({
+    mutationFn: (updates: Parameters<typeof updateTask>[0]['data']) =>
+      updateTask({ data: updates }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      void queryClient.invalidateQueries({ queryKey: ['task', entityId] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteTask({ data: id }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] })
+    },
+  })
+
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load task" />
-  return <TaskCard task={data} actionCount={data.actionsCount} />
+  return (
+    <TaskCard
+      task={data}
+      actionCount={data.actionsCount}
+      actions={{
+        onEdit: (id) => {
+          updateMutation.mutate({ id, status: 'active' })
+        },
+        onDelete: (id) => {
+          deleteMutation.mutate(id)
+        },
+      }}
+    />
+  )
 }
 
 function ActionCardRenderer({ entityId }: { entityId: string }) {
+  const queryClient = useQueryClient()
   const { data, isLoading, error } = useQuery({
     queryKey: ['action', entityId],
     queryFn: () => getAction({ data: entityId }),
   })
 
+  const updateMutation = useMutation({
+    mutationFn: (updates: Parameters<typeof updateAction>[0]['data']) =>
+      updateAction({ data: updates }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['actions'] })
+      void queryClient.invalidateQueries({ queryKey: ['action', entityId] })
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteAction({ data: id }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['actions'] })
+    },
+  })
+
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load action" />
-  return <ActionCard action={data} />
+  return (
+    <ActionCard
+      action={data}
+      actions={{
+        onEdit: (id) => {
+          updateMutation.mutate({ id, status: 'active' })
+        },
+        onDelete: (id) => {
+          deleteMutation.mutate(id)
+        },
+      }}
+    />
+  )
 }
 
 // ─── List renderers ────────────────────────────────────────────────────────
@@ -221,6 +348,74 @@ function ActionListRenderer({ configJson }: { configJson: string | null }) {
   )
 }
 
+// ─── Shared component renderers ──────────────────────────────────────────
+
+function DiffViewRenderer({ configJson }: { configJson: string | null }) {
+  const config = parseConfig(configJson)
+  const entityCode = (config.entityCode as string) ?? 'Unknown'
+  const fields = (config.fields as Array<{
+    label: string
+    oldValue: string | number | null | undefined
+    newValue: string | number | null | undefined
+  }>) ?? []
+
+  return (
+    <DiffView
+      entityCode={entityCode}
+      fields={fields}
+      onApply={config.onApply ? undefined : undefined}
+      onRevert={config.onRevert ? undefined : undefined}
+    />
+  )
+}
+
+function DeleteConfirmationRenderer({ configJson }: { configJson: string | null }) {
+  const config = parseConfig(configJson)
+  const entityCode = (config.entityCode as string) ?? ''
+  const entityName = (config.entityName as string) ?? ''
+  const cascadeItems = (config.cascadeItems as Array<{ count: number; label: string }>) ?? []
+
+  return (
+    <DeleteConfirmation
+      entityCode={entityCode}
+      entityName={entityName}
+      cascadeItems={cascadeItems}
+    />
+  )
+}
+
+function TraceChainRenderer({ configJson }: { configJson: string | null }) {
+  const config = parseConfig(configJson)
+  const nodes = (config.nodes as Array<{
+    icon: string
+    code: string
+    label: string
+    type: string
+  }>) ?? []
+  const currentIndex = (config.currentIndex as number) ?? 0
+
+  return (
+    <TraceChain
+      nodes={nodes}
+      currentIndex={currentIndex}
+    />
+  )
+}
+
+function BatchApprovalRenderer({ configJson }: { configJson: string | null }) {
+  const config = parseConfig(configJson)
+  const phases = (config.phases as Array<{
+    label: string
+    items: Array<{ id: string; code: string; name: string; approved: boolean }>
+  }>) ?? []
+
+  return (
+    <BatchApproval
+      phases={phases}
+    />
+  )
+}
+
 // ─── Main ComponentRenderer ────────────────────────────────────────────────
 
 export function ComponentRenderer({ component }: ComponentRendererProps) {
@@ -258,31 +453,16 @@ export function ComponentRenderer({ component }: ComponentRendererProps) {
       return <ActionListRenderer configJson={component.configJson} />
 
     case 'diff-view':
-      return (
-        <PlaceholderCard
-          icon={<GitCompareArrows className="h-5 w-5" />}
-          label="Diff View"
-          description="Change comparison will be shown here"
-        />
-      )
+      return <DiffViewRenderer configJson={component.configJson} />
 
     case 'delete-confirmation':
-      return (
-        <PlaceholderCard
-          icon={<Trash2 className="h-5 w-5" />}
-          label="Delete Confirmation"
-          description="Confirm deletion of the selected entity"
-        />
-      )
+      return <DeleteConfirmationRenderer configJson={component.configJson} />
 
     case 'trace-chain':
-      return (
-        <PlaceholderCard
-          icon={<Network className="h-5 w-5" />}
-          label="Trace Chain"
-          description="Goal-to-action trace visualization"
-        />
-      )
+      return <TraceChainRenderer configJson={component.configJson} />
+
+    case 'batch-approval':
+      return <BatchApprovalRenderer configJson={component.configJson} />
 
     case 'goal-tree':
       return (

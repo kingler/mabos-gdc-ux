@@ -39,7 +39,7 @@ function NavItem({
   item,
   collapsed,
 }: {
-  item: (typeof mainNavItems)[number]
+  item: (typeof mainNavItems)[number] | (typeof entityNavItems)[number]
   collapsed: boolean
 }) {
   const Icon = item.icon
@@ -51,7 +51,7 @@ function NavItem({
         'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
         'text-[var(--sea-ink-soft)] hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]',
         collapsed && 'justify-center px-2',
-        item.primary && 'text-[var(--lagoon-deep)]',
+        'primary' in item && item.primary && 'text-[var(--lagoon-deep)]',
       )}
       activeProps={{
         className: cn(
