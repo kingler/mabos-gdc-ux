@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ChatComponent } from '#/server/db/schema'
 import { getGoal } from '#/server/functions/goals'
@@ -8,21 +9,26 @@ import { getTask } from '#/server/functions/tasks'
 import { getTasks } from '#/server/functions/tasks'
 import { getAction } from '#/server/functions/actions'
 import { getActions } from '#/server/functions/actions'
-import { updateGoal, deleteGoal } from '#/server/functions/goals'
+import { updateGoal, deleteGoal, getGoalTree } from '#/server/functions/goals'
 import { updatePlan, deletePlan } from '#/server/functions/plans'
 import { updateTask, deleteTask } from '#/server/functions/tasks'
 import { updateAction, deleteAction } from '#/server/functions/actions'
+import { traceEntity } from '#/server/functions/trace'
 import { GoalCard, PlanCard, TaskCard, ActionCard, EntityList } from '#/components/entities'
+import { GoalTree } from '#/components/entities/GoalTree'
 import { DiffView } from '#/components/shared/DiffView'
 import { DeleteConfirmation } from '#/components/shared/DeleteConfirmation'
 import { TraceChain } from '#/components/shared/TraceChain'
+import { InlineEditForm } from '#/components/shared/InlineEditForm'
 import { BatchApproval } from '#/components/shared/BatchApproval'
 import type { Goal, Plan, Task, Action } from '#/lib/types'
-import { Loader2, TreePine } from 'lucide-react'
+import { Loader2, TreePine, CheckCircle2, XCircle } from 'lucide-react'
 
 interface ComponentRendererProps {
   component: ChatComponent
 }
+
+type ComponentMode = 'view' | 'editing' | 'deleting' | 'deleted' | 'applied'
 
 function LoadingShell() {
   return (
@@ -36,6 +42,25 @@ function LoadingShell() {
 function ErrorShell({ message }: { message: string }) {
   return (
     <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400">
+      {message}
+    </div>
+  )
+}
+
+function StatusBanner({ type, message }: { type: 'success' | 'error'; message: string }) {
+  return (
+    <div
+      className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+        type === 'success'
+          ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900/50 dark:bg-green-900/10 dark:text-green-400'
+          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400'
+      }`}
+    >
+      {type === 'success' ? (
+        <CheckCircle2 className="h-4 w-4 shrink-0" />
+      ) : (
+        <XCircle className="h-4 w-4 shrink-0" />
+      )}
       {message}
     </div>
   )
@@ -63,13 +88,118 @@ function PlaceholderCard({
   )
 }
 
+// ─── Goal edit fields helper ─────────────────────────────────────────────
+
+function goalToEditFields(goal: Goal) {
+  return [
+    { key: 'statement', label: 'Statement', type: 'textarea' as const, value: goal.statement },
+    {
+      key: 'priority',
+      label: 'Priority',
+      type: 'select' as const,
+      value: goal.priority,
+      options: [
+        { label: 'Critical', value: 'critical' },
+        { label: 'High', value: 'high' },
+        { label: 'Medium', value: 'medium' },
+        { label: 'Low', value: 'low' },
+      ],
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      type: 'select' as const,
+      value: goal.type,
+      options: [
+        { label: 'Achieve', value: 'achieve' },
+        { label: 'Maintain', value: 'maintain' },
+      ],
+    },
+    { key: 'kpiMetric', label: 'KPI Metric', type: 'text' as const, value: goal.kpiMetric ?? '' },
+    { key: 'kpiTarget', label: 'KPI Target', type: 'text' as const, value: goal.kpiTarget ?? '' },
+    { key: 'timeframe', label: 'Timeframe', type: 'text' as const, value: goal.timeframe ?? '' },
+  ]
+}
+
+function planToEditFields(plan: Plan) {
+  return [
+    { key: 'name', label: 'Name', type: 'text' as const, value: plan.name },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select' as const,
+      value: plan.status,
+      options: [
+        { label: 'Draft', value: 'draft' },
+        { label: 'Active', value: 'active' },
+        { label: 'Completed', value: 'completed' },
+      ],
+    },
+    { key: 'estimatedDuration', label: 'Est. Duration', type: 'text' as const, value: plan.estimatedDuration ?? '' },
+    { key: 'contextCondition', label: 'Context Condition', type: 'text' as const, value: plan.contextCondition ?? '' },
+  ]
+}
+
+function taskToEditFields(task: Task) {
+  return [
+    { key: 'name', label: 'Name', type: 'text' as const, value: task.name },
+    { key: 'description', label: 'Description', type: 'textarea' as const, value: task.description ?? '' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select' as const,
+      value: task.status,
+      options: [
+        { label: 'Pending', value: 'pending' },
+        { label: 'Active', value: 'active' },
+        { label: 'Completed', value: 'completed' },
+        { label: 'Failed', value: 'failed' },
+      ],
+    },
+    { key: 'agentType', label: 'Agent Type', type: 'text' as const, value: task.agentType ?? '' },
+  ]
+}
+
+function actionToEditFields(action: Action) {
+  return [
+    { key: 'name', label: 'Name', type: 'text' as const, value: action.name },
+    {
+      key: 'type',
+      label: 'Type',
+      type: 'select' as const,
+      value: action.type,
+      options: [
+        { label: 'API Call', value: 'api_call' },
+        { label: 'Compute', value: 'compute' },
+        { label: 'Transform', value: 'transform' },
+        { label: 'Store', value: 'store' },
+      ],
+    },
+    { key: 'tool', label: 'Tool', type: 'text' as const, value: action.tool ?? '' },
+    {
+      key: 'status',
+      label: 'Status',
+      type: 'select' as const,
+      value: action.status,
+      options: [
+        { label: 'Pending', value: 'pending' },
+        { label: 'Active', value: 'active' },
+        { label: 'Completed', value: 'completed' },
+        { label: 'Failed', value: 'failed' },
+      ],
+    },
+  ]
+}
+
 // ─── Single entity renderers ───────────────────────────────────────────────
 
 function GoalCardRenderer({ entityId }: { entityId: string }) {
   const queryClient = useQueryClient()
+  const [mode, setMode] = useState<ComponentMode>('view')
   const { data, isLoading, error } = useQuery({
     queryKey: ['goal', entityId],
     queryFn: () => getGoal({ data: entityId }),
+    enabled: mode !== 'deleted',
   })
 
   const updateMutation = useMutation({
@@ -78,6 +208,7 @@ function GoalCardRenderer({ entityId }: { entityId: string }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['goals'] })
       void queryClient.invalidateQueries({ queryKey: ['goal', entityId] })
+      setMode('view')
     },
   })
 
@@ -85,22 +216,44 @@ function GoalCardRenderer({ entityId }: { entityId: string }) {
     mutationFn: (id: string) => deleteGoal({ data: id }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['goals'] })
+      setMode('deleted')
     },
   })
 
+  if (mode === 'deleted') return <StatusBanner type="success" message="Goal deleted successfully." />
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load goal" />
+
+  if (mode === 'editing') {
+    return (
+      <InlineEditForm
+        entityCode={data.code}
+        fields={goalToEditFields(data)}
+        onSave={(values) => {
+          updateMutation.mutate({ id: entityId, ...values })
+        }}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
+  if (mode === 'deleting') {
+    return (
+      <DeleteConfirmation
+        entityCode={data.code}
+        entityName={data.statement}
+        onConfirm={() => deleteMutation.mutate(entityId)}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
   return (
     <GoalCard
       goal={data}
       actions={{
-        onEdit: (id) => {
-          // Trigger edit — for now marks the goal as active to signal intent
-          updateMutation.mutate({ id, status: 'active' })
-        },
-        onDelete: (id) => {
-          deleteMutation.mutate(id)
-        },
+        onEdit: () => setMode('editing'),
+        onDelete: () => setMode('deleting'),
       }}
     />
   )
@@ -108,9 +261,11 @@ function GoalCardRenderer({ entityId }: { entityId: string }) {
 
 function PlanCardRenderer({ entityId }: { entityId: string }) {
   const queryClient = useQueryClient()
+  const [mode, setMode] = useState<ComponentMode>('view')
   const { data, isLoading, error } = useQuery({
     queryKey: ['plan', entityId],
     queryFn: () => getPlan({ data: entityId }),
+    enabled: mode !== 'deleted',
   })
 
   const updateMutation = useMutation({
@@ -119,6 +274,7 @@ function PlanCardRenderer({ entityId }: { entityId: string }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['plans'] })
       void queryClient.invalidateQueries({ queryKey: ['plan', entityId] })
+      setMode('view')
     },
   })
 
@@ -126,22 +282,45 @@ function PlanCardRenderer({ entityId }: { entityId: string }) {
     mutationFn: (id: string) => deletePlan({ data: id }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['plans'] })
+      setMode('deleted')
     },
   })
 
+  if (mode === 'deleted') return <StatusBanner type="success" message="Plan deleted successfully." />
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load plan" />
+
+  if (mode === 'editing') {
+    return (
+      <InlineEditForm
+        entityCode={data.code}
+        fields={planToEditFields(data)}
+        onSave={(values) => {
+          updateMutation.mutate({ id: entityId, ...values })
+        }}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
+  if (mode === 'deleting') {
+    return (
+      <DeleteConfirmation
+        entityCode={data.code}
+        entityName={data.name}
+        onConfirm={() => deleteMutation.mutate(entityId)}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
   return (
     <PlanCard
       plan={data}
       stepCount={data.steps?.length}
       actions={{
-        onEdit: (id) => {
-          updateMutation.mutate({ id, status: 'active' })
-        },
-        onDelete: (id) => {
-          deleteMutation.mutate(id)
-        },
+        onEdit: () => setMode('editing'),
+        onDelete: () => setMode('deleting'),
       }}
     />
   )
@@ -149,9 +328,11 @@ function PlanCardRenderer({ entityId }: { entityId: string }) {
 
 function TaskCardRenderer({ entityId }: { entityId: string }) {
   const queryClient = useQueryClient()
+  const [mode, setMode] = useState<ComponentMode>('view')
   const { data, isLoading, error } = useQuery({
     queryKey: ['task', entityId],
     queryFn: () => getTask({ data: entityId }),
+    enabled: mode !== 'deleted',
   })
 
   const updateMutation = useMutation({
@@ -160,6 +341,7 @@ function TaskCardRenderer({ entityId }: { entityId: string }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tasks'] })
       void queryClient.invalidateQueries({ queryKey: ['task', entityId] })
+      setMode('view')
     },
   })
 
@@ -167,22 +349,45 @@ function TaskCardRenderer({ entityId }: { entityId: string }) {
     mutationFn: (id: string) => deleteTask({ data: id }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tasks'] })
+      setMode('deleted')
     },
   })
 
+  if (mode === 'deleted') return <StatusBanner type="success" message="Task deleted successfully." />
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load task" />
+
+  if (mode === 'editing') {
+    return (
+      <InlineEditForm
+        entityCode={data.code}
+        fields={taskToEditFields(data)}
+        onSave={(values) => {
+          updateMutation.mutate({ id: entityId, ...values })
+        }}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
+  if (mode === 'deleting') {
+    return (
+      <DeleteConfirmation
+        entityCode={data.code}
+        entityName={data.name}
+        onConfirm={() => deleteMutation.mutate(entityId)}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
   return (
     <TaskCard
       task={data}
       actionCount={data.actionsCount}
       actions={{
-        onEdit: (id) => {
-          updateMutation.mutate({ id, status: 'active' })
-        },
-        onDelete: (id) => {
-          deleteMutation.mutate(id)
-        },
+        onEdit: () => setMode('editing'),
+        onDelete: () => setMode('deleting'),
       }}
     />
   )
@@ -190,9 +395,11 @@ function TaskCardRenderer({ entityId }: { entityId: string }) {
 
 function ActionCardRenderer({ entityId }: { entityId: string }) {
   const queryClient = useQueryClient()
+  const [mode, setMode] = useState<ComponentMode>('view')
   const { data, isLoading, error } = useQuery({
     queryKey: ['action', entityId],
     queryFn: () => getAction({ data: entityId }),
+    enabled: mode !== 'deleted',
   })
 
   const updateMutation = useMutation({
@@ -201,6 +408,7 @@ function ActionCardRenderer({ entityId }: { entityId: string }) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['actions'] })
       void queryClient.invalidateQueries({ queryKey: ['action', entityId] })
+      setMode('view')
     },
   })
 
@@ -208,21 +416,44 @@ function ActionCardRenderer({ entityId }: { entityId: string }) {
     mutationFn: (id: string) => deleteAction({ data: id }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['actions'] })
+      setMode('deleted')
     },
   })
 
+  if (mode === 'deleted') return <StatusBanner type="success" message="Action deleted successfully." />
   if (isLoading) return <LoadingShell />
   if (error || !data) return <ErrorShell message="Failed to load action" />
+
+  if (mode === 'editing') {
+    return (
+      <InlineEditForm
+        entityCode={data.code}
+        fields={actionToEditFields(data)}
+        onSave={(values) => {
+          updateMutation.mutate({ id: entityId, ...values })
+        }}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
+  if (mode === 'deleting') {
+    return (
+      <DeleteConfirmation
+        entityCode={data.code}
+        entityName={data.name}
+        onConfirm={() => deleteMutation.mutate(entityId)}
+        onCancel={() => setMode('view')}
+      />
+    )
+  }
+
   return (
     <ActionCard
       action={data}
       actions={{
-        onEdit: (id) => {
-          updateMutation.mutate({ id, status: 'active' })
-        },
-        onDelete: (id) => {
-          deleteMutation.mutate(id)
-        },
+        onEdit: () => setMode('editing'),
+        onDelete: () => setMode('deleting'),
       }}
     />
   )
@@ -257,10 +488,10 @@ function GoalListRenderer({ configJson }: { configJson: string | null }) {
   if (isLoading) return <LoadingShell />
   if (error) return <ErrorShell message="Failed to load goals" />
 
-  const goals = (data ?? []) as Goal[]
+  const goalsList = (data ?? []) as Goal[]
   return (
     <EntityList
-      items={goals}
+      items={goalsList}
       renderItem={(goal) => <GoalCard goal={goal} compact />}
       emptyMessage="No goals found."
     />
@@ -284,10 +515,10 @@ function PlanListRenderer({ configJson }: { configJson: string | null }) {
   if (isLoading) return <LoadingShell />
   if (error) return <ErrorShell message="Failed to load plans" />
 
-  const plans = (data ?? []) as Plan[]
+  const plansList = (data ?? []) as Plan[]
   return (
     <EntityList
-      items={plans}
+      items={plansList}
       renderItem={(plan) => <PlanCard plan={plan} compact />}
       emptyMessage="No plans found."
     />
@@ -311,10 +542,10 @@ function TaskListRenderer({ configJson }: { configJson: string | null }) {
   if (isLoading) return <LoadingShell />
   if (error) return <ErrorShell message="Failed to load tasks" />
 
-  const tasks = (data ?? []) as Task[]
+  const tasksList = (data ?? []) as Task[]
   return (
     <EntityList
-      items={tasks}
+      items={tasksList}
       renderItem={(task) => <TaskCard task={task} compact />}
       emptyMessage="No tasks found."
     />
@@ -350,70 +581,202 @@ function ActionListRenderer({ configJson }: { configJson: string | null }) {
 
 // ─── Shared component renderers ──────────────────────────────────────────
 
-function DiffViewRenderer({ configJson }: { configJson: string | null }) {
+function DiffViewRenderer({
+  configJson,
+  entityType,
+  entityId,
+}: {
+  configJson: string | null
+  entityType: string | null
+  entityId: string | null
+}) {
+  const queryClient = useQueryClient()
+  const [applied, setApplied] = useState(false)
   const config = parseConfig(configJson)
   const entityCode = (config.entityCode as string) ?? 'Unknown'
-  const fields = (config.fields as Array<{
-    label: string
-    oldValue: string | number | null | undefined
-    newValue: string | number | null | undefined
-  }>) ?? []
+  const fields =
+    (config.fields as Array<{
+      label: string
+      oldValue: string | number | null | undefined
+      newValue: string | number | null | undefined
+    }>) ?? []
+
+  const applyMutation = useMutation({
+    mutationFn: async () => {
+      if (!entityId || !entityType) return
+      const field = config.field as string
+      const newValue = config.newValue as string
+      if (!field || newValue === undefined) return
+      const updates: Record<string, unknown> = { id: entityId, [field]: newValue }
+
+      if (entityType === 'goal') {
+        await updateGoal({ data: updates as any })
+      } else if (entityType === 'plan') {
+        await updatePlan({ data: updates as any })
+      } else if (entityType === 'task') {
+        await updateTask({ data: updates as any })
+      } else if (entityType === 'action') {
+        await updateAction({ data: updates as any })
+      }
+    },
+    onSuccess: () => {
+      if (entityType) {
+        void queryClient.invalidateQueries({ queryKey: [entityType + 's'] })
+        void queryClient.invalidateQueries({ queryKey: [entityType, entityId] })
+      }
+      setApplied(true)
+    },
+  })
+
+  if (applied) {
+    return <StatusBanner type="success" message={`Changes applied to ${entityCode} successfully.`} />
+  }
 
   return (
     <DiffView
       entityCode={entityCode}
       fields={fields}
-      onApply={config.onApply ? undefined : undefined}
-      onRevert={config.onRevert ? undefined : undefined}
+      onApply={() => applyMutation.mutate()}
+      onRevert={() => setApplied(true)}
     />
   )
 }
 
-function DeleteConfirmationRenderer({ configJson }: { configJson: string | null }) {
+function DeleteConfirmationRenderer({
+  configJson,
+  entityType,
+  entityId,
+}: {
+  configJson: string | null
+  entityType: string | null
+  entityId: string | null
+}) {
+  const queryClient = useQueryClient()
+  const [deleted, setDeleted] = useState(false)
   const config = parseConfig(configJson)
   const entityCode = (config.entityCode as string) ?? ''
   const entityName = (config.entityName as string) ?? ''
   const cascadeItems = (config.cascadeItems as Array<{ count: number; label: string }>) ?? []
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      if (!entityId || !entityType) return
+      if (entityType === 'goal') await deleteGoal({ data: entityId })
+      else if (entityType === 'plan') await deletePlan({ data: entityId })
+      else if (entityType === 'task') await deleteTask({ data: entityId })
+      else if (entityType === 'action') await deleteAction({ data: entityId })
+    },
+    onSuccess: () => {
+      if (entityType) {
+        void queryClient.invalidateQueries({ queryKey: [entityType + 's'] })
+      }
+      setDeleted(true)
+    },
+  })
+
+  if (deleted) {
+    return <StatusBanner type="success" message={`${entityCode} deleted successfully.`} />
+  }
 
   return (
     <DeleteConfirmation
       entityCode={entityCode}
       entityName={entityName}
       cascadeItems={cascadeItems}
+      onConfirm={() => deleteMutation.mutate()}
+      onCancel={() => setDeleted(true)}
     />
   )
 }
 
-function TraceChainRenderer({ configJson }: { configJson: string | null }) {
+function TraceChainRenderer({
+  configJson,
+  entityType: compEntityType,
+  entityId: compEntityId,
+}: {
+  configJson: string | null
+  entityType: string | null
+  entityId: string | null
+}) {
   const config = parseConfig(configJson)
-  const nodes = (config.nodes as Array<{
-    icon: string
-    code: string
-    label: string
-    type: string
-  }>) ?? []
-  const currentIndex = (config.currentIndex as number) ?? 0
+
+  // entityType/entityId can come from the component's direct fields or from config
+  const entityType = compEntityType ?? (config.entityType as string) ?? null
+  const entityId = compEntityId ?? (config.entityId as string) ?? null
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['trace', entityType, entityId],
+    queryFn: () =>
+      traceEntity({ data: { entityType: entityType!, entityId: entityId! } }),
+    enabled: !!entityType && !!entityId,
+  })
+
+  // If config already has nodes (pre-computed), use those
+  const staticNodes =
+    (config.nodes as Array<{
+      icon: string
+      code: string
+      label: string
+      type: string
+    }>) ?? null
+
+  if (staticNodes && staticNodes.length > 0) {
+    const currentIndex = (config.currentIndex as number) ?? staticNodes.length - 1
+    return <TraceChain nodes={staticNodes} currentIndex={currentIndex} />
+  }
+
+  if (!entityType || !entityId) {
+    return <ErrorShell message="Trace: missing entityType or entityId" />
+  }
+
+  if (isLoading) return <LoadingShell />
+  if (error) return <ErrorShell message="Failed to load trace" />
+
+  const nodes = data ?? []
+  if (nodes.length === 0) {
+    return <ErrorShell message="No trace data found for this entity." />
+  }
+
+  // currentIndex = last node (the entity itself)
+  return <TraceChain nodes={nodes} currentIndex={nodes.length - 1} />
+}
+
+function GoalTreeRenderer({ entityId }: { entityId: string }) {
+  const { data: treeData, isLoading: treeLoading } = useQuery({
+    queryKey: ['goal-tree', entityId],
+    queryFn: () => getGoalTree({ data: entityId }),
+  })
+
+  const { data: goalData } = useQuery({
+    queryKey: ['goal', entityId],
+    queryFn: () => getGoal({ data: entityId }),
+  })
+
+  if (treeLoading) return <LoadingShell />
+  if (!treeData) return <ErrorShell message="Failed to load goal tree" />
+
+  const rootGoal = treeData
+  const childGoals = treeData.children ?? []
+  const obstaclesList = goalData?.obstacles ?? []
 
   return (
-    <TraceChain
-      nodes={nodes}
-      currentIndex={currentIndex}
+    <GoalTree
+      rootGoal={rootGoal}
+      childGoals={childGoals}
+      obstacles={obstaclesList}
     />
   )
 }
 
 function BatchApprovalRenderer({ configJson }: { configJson: string | null }) {
   const config = parseConfig(configJson)
-  const phases = (config.phases as Array<{
-    label: string
-    items: Array<{ id: string; code: string; name: string; approved: boolean }>
-  }>) ?? []
+  const phases =
+    (config.phases as Array<{
+      label: string
+      items: Array<{ id: string; code: string; name: string; approved: boolean }>
+    }>) ?? []
 
-  return (
-    <BatchApproval
-      phases={phases}
-    />
-  )
+  return <BatchApproval phases={phases} />
 }
 
 // ─── Main ComponentRenderer ────────────────────────────────────────────────
@@ -453,25 +816,45 @@ export function ComponentRenderer({ component }: ComponentRendererProps) {
       return <ActionListRenderer configJson={component.configJson} />
 
     case 'diff-view':
-      return <DiffViewRenderer configJson={component.configJson} />
+      return (
+        <DiffViewRenderer
+          configJson={component.configJson}
+          entityType={component.entityType}
+          entityId={component.entityId}
+        />
+      )
 
     case 'delete-confirmation':
-      return <DeleteConfirmationRenderer configJson={component.configJson} />
+      return (
+        <DeleteConfirmationRenderer
+          configJson={component.configJson}
+          entityType={component.entityType}
+          entityId={component.entityId}
+        />
+      )
 
     case 'trace-chain':
-      return <TraceChainRenderer configJson={component.configJson} />
-
-    case 'batch-approval':
-      return <BatchApprovalRenderer configJson={component.configJson} />
+      return (
+        <TraceChainRenderer
+          configJson={component.configJson}
+          entityType={component.entityType}
+          entityId={component.entityId}
+        />
+      )
 
     case 'goal-tree':
-      return (
+      return component.entityId ? (
+        <GoalTreeRenderer entityId={component.entityId} />
+      ) : (
         <PlaceholderCard
           icon={<TreePine className="h-5 w-5" />}
           label="Goal Tree"
-          description="Hierarchical goal decomposition view"
+          description="No goal ID provided"
         />
       )
+
+    case 'batch-approval':
+      return <BatchApprovalRenderer configJson={component.configJson} />
 
     default:
       return null

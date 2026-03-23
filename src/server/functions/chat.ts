@@ -77,8 +77,8 @@ export const sendMessage = createServerFn({ method: 'POST' })
       createdAt: now,
     })
 
-    // 2. Call mock agent
-    const agentResponse = mockAgent.processMessage(data.content)
+    // 2. Call mock agent (async — queries DB)
+    const agentResponse = await mockAgent.processMessage(data.content)
 
     // 3. Insert assistant message
     const assistantMsgId = nanoid()
