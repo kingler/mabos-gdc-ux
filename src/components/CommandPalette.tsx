@@ -6,7 +6,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Target,
-  Map,
+  Map as MapIcon,
   ListChecks,
   Zap,
   Plus,
@@ -125,7 +125,7 @@ export function CommandPalette({
       {
         id: 'nav-plans',
         label: 'Go to Plans',
-        icon: Map,
+        icon: MapIcon,
         action: () => navigate({ to: '/plans' }),
         category: 'Navigation',
       },
@@ -200,7 +200,7 @@ export function CommandPalette({
       items.push({
         id: `plan-${p.id}`,
         label: `${p.code} — ${p.name}`,
-        icon: Map,
+        icon: MapIcon,
         action: () => navigate({ to: '/plans' }),
         category: 'Entities',
       })
