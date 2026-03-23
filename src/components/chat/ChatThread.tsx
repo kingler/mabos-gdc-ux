@@ -79,7 +79,7 @@ export function ChatThread({ threadId }: ChatThreadProps) {
     <div ref={scrollRef} className="flex-1 overflow-y-auto">
       <div className="divide-y divide-[var(--line)]/50">
         {thread.messages.map((msg) => (
-          <ChatMessage key={msg.id} message={msg} />
+          <ChatMessage key={msg.id} message={msg} threadId={threadId} />
         ))}
       </div>
     </div>

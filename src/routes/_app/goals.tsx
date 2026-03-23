@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import {
   Target,
   Plus,
@@ -9,6 +10,11 @@ import {
   Trash2,
   GitBranch,
   Loader2,
+  AlertTriangle,
+  ClipboardList,
+  Activity,
+  BarChart3,
+  Clock,
 } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import {
@@ -20,11 +26,14 @@ import {
   useDeleteGoal,
   useCreateGoal,
 } from '#/lib/hooks/use-goals'
+import { usePlans } from '#/lib/hooks/use-plans'
 import { GoalCard } from '#/components/entities/GoalCard'
+import { PlanCard } from '#/components/entities/PlanCard'
 import { GoalTree } from '#/components/entities/GoalTree'
 import { InlineEditForm } from '#/components/shared/InlineEditForm'
 import { DeleteConfirmation } from '#/components/shared/DeleteConfirmation'
 import { TraceChain } from '#/components/shared/TraceChain'
+import { traceEntity } from '#/server/functions/trace'
 import type { Goal, Category } from '#/lib/types'
 
 export const Route = createFileRoute('/_app/goals')({
@@ -50,7 +59,7 @@ const defaultFilters: GoalFilters = {
 function GoalsPage() {
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
   const [filters, setFilters] = useState<GoalFilters>(defaultFilters)
-  const [mode, setMode] = useState<'view' | 'edit' | 'delete' | 'trace' | 'create'>('view')
+  const [mode, setMode] = useState<'view' | 'edit' | 'delete' | 'create'>('view')
 
   // Data fetching
   const queryFilters = useMemo(() => {
@@ -132,10 +141,6 @@ function GoalsPage() {
 
   function handleDelete() {
     setMode('delete')
-  }
-
-  function handleTrace() {
-    setMode('trace')
   }
 
   function handleCancelEdit() {
@@ -304,7 +309,6 @@ function GoalsPage() {
             mode={mode}
             onEdit={handleEdit}
             onDelete={handleDelete}
-            onTrace={handleTrace}
             onCancelEdit={handleCancelEdit}
             onSaveEdit={handleSaveEdit}
             onConfirmDelete={handleConfirmDelete}
@@ -408,6 +412,17 @@ function CategoryGroup({
   )
 }
 
+// ─── Tab Types ──────────────────────────────────────────────────────────────
+
+type DetailTab = 'overview' | 'plans' | 'trace' | 'activity'
+
+const TABS: { key: DetailTab; label: string }[] = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'plans', label: 'Plans' },
+  { key: 'trace', label: 'Trace' },
+  { key: 'activity', label: 'Activity' },
+]
+
 // ─── Goal Detail Panel ───────────────────────────────────────────────────────
 
 function GoalDetailPanel({
@@ -418,7 +433,6 @@ function GoalDetailPanel({
   mode,
   onEdit,
   onDelete,
-  onTrace,
   onCancelEdit,
   onSaveEdit,
   onConfirmDelete,
@@ -433,7 +447,6 @@ function GoalDetailPanel({
   mode: string
   onEdit: () => void
   onDelete: () => void
-  onTrace: () => void
   onCancelEdit: () => void
   onSaveEdit: (values: Record<string, string | number>) => void
   onConfirmDelete: () => void
@@ -441,6 +454,8 @@ function GoalDetailPanel({
   onGoalClick: (id: string) => void
   onAddSubGoal: (parentId: string) => void
 }) {
+  const [activeTab, setActiveTab] = useState<DetailTab>('overview')
+
   return (
     <div className="max-w-3xl space-y-5 rise-in">
       {/* Edit mode */}
@@ -493,7 +508,7 @@ function GoalDetailPanel({
         />
       ) : (
         <>
-          {/* Full goal card */}
+          {/* Full goal card (expanded by default) */}
           <GoalCard
             goal={goal}
             category={category}
@@ -521,60 +536,280 @@ function GoalDetailPanel({
               <Trash2 className="w-3.5 h-3.5" />
               Delete
             </button>
-            <button
-              type="button"
-              onClick={onTrace}
-              className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-            >
-              <GitBranch className="w-3.5 h-3.5" />
-              Trace
-            </button>
           </div>
 
-          {/* Goal tree */}
-          {(childGoals.length > 0 || obstacles.length > 0) && (
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
-                Refinement Tree
-              </h3>
-              <GoalTree
-                rootGoal={goal}
+          {/* ── Tab Navigation ── */}
+          <div className="flex border-b border-[var(--line)] mt-4">
+            {TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={cn(
+                  'px-4 py-2 text-sm font-medium transition-colors cursor-pointer',
+                  activeTab === tab.key
+                    ? 'text-[var(--ink)] border-b-2 border-[var(--accent)]'
+                    : 'text-[var(--ink-soft)] hover:text-[var(--ink)]',
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* ── Tab Content ── */}
+          <div className="pt-4">
+            {activeTab === 'overview' && (
+              <OverviewTab
+                goal={goal}
                 childGoals={childGoals}
                 obstacles={obstacles}
                 onGoalClick={onGoalClick}
                 onAddSubGoal={onAddSubGoal}
               />
-            </div>
-          )}
-
-          {/* Trace chain */}
-          {mode === 'trace' && (
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
-                Trace Chain
-              </h3>
-              <TraceChain
-                nodes={[
-                  {
-                    icon: '\uD83C\uDFAF',
-                    code: goal.code,
-                    label: goal.statement,
-                    type: 'goal',
-                  },
-                ]}
-                currentIndex={0}
-              />
-              <button
-                type="button"
-                onClick={onCancelDelete}
-                className="mt-2 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)] cursor-pointer"
-              >
-                Close trace
-              </button>
-            </div>
-          )}
+            )}
+            {activeTab === 'plans' && <PlansTab goalId={goal.id} />}
+            {activeTab === 'trace' && <TraceTab goalId={goal.id} />}
+            {activeTab === 'activity' && <ActivityTab />}
+          </div>
         </>
       )}
+    </div>
+  )
+}
+
+// ─── Overview Tab ───────────────────────────────────────────────────────────
+
+function OverviewTab({
+  goal,
+  childGoals,
+  obstacles,
+  onGoalClick,
+  onAddSubGoal,
+}: {
+  goal: Goal
+  childGoals: Goal[]
+  obstacles: any[]
+  onGoalClick: (id: string) => void
+  onAddSubGoal: (parentId: string) => void
+}) {
+  const hasMetrics = goal.kpiMetric || goal.kpiTarget || goal.timeframe
+
+  return (
+    <div className="space-y-5">
+      {/* Key Metrics Grid */}
+      {hasMetrics && (
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--ink)] mb-2 flex items-center gap-1.5">
+            <BarChart3 className="w-4 h-4 text-[var(--ink-soft)]" />
+            Key Metrics
+          </h3>
+          <div className="grid grid-cols-2 gap-3">
+            {goal.kpiMetric && (
+              <MetricCard label="KPI Metric" value={goal.kpiMetric} />
+            )}
+            {goal.kpiTarget && (
+              <MetricCard label="Target" value={goal.kpiTarget} />
+            )}
+            {goal.kpiCurrent && (
+              <MetricCard label="Current" value={goal.kpiCurrent} />
+            )}
+            {goal.timeframe && (
+              <MetricCard
+                label="Timeframe"
+                value={goal.timeframe}
+                icon={<Clock className="w-3.5 h-3.5" />}
+              />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Goal tree */}
+      {childGoals.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--ink)] mb-2">
+            Refinement Tree
+          </h3>
+          <GoalTree
+            rootGoal={goal}
+            childGoals={childGoals}
+            obstacles={obstacles}
+            onGoalClick={onGoalClick}
+            onAddSubGoal={onAddSubGoal}
+          />
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)] p-4 text-center">
+          <p className="text-sm text-[var(--ink-soft)]">
+            This is a leaf goal. No sub-goals.
+          </p>
+        </div>
+      )}
+
+      {/* Obstacles section */}
+      {obstacles.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--ink)] mb-2 flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-yellow-500" />
+            Obstacles
+            <span className="ml-1 text-xs font-normal text-[var(--ink-soft)]">
+              ({obstacles.length})
+            </span>
+          </h3>
+          <div className="space-y-2">
+            {obstacles.map((obs: any, i: number) => (
+              <div
+                key={obs.id ?? i}
+                className="flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-2"
+              >
+                <span className="shrink-0 text-yellow-500 mt-0.5">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm text-[var(--ink)]">
+                    {obs.description ?? obs.statement ?? 'Unknown obstacle'}
+                  </p>
+                  {obs.severity && (
+                    <span className="text-xs text-[var(--ink-muted)] capitalize">
+                      {obs.severity} severity
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Metric Card ────────────────────────────────────────────────────────────
+
+function MetricCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string
+  value: string
+  icon?: React.ReactNode
+}) {
+  return (
+    <div className="rounded-lg border border-[var(--line)] bg-[var(--surface-1)] p-3">
+      <div className="text-xs text-[var(--ink-muted)] uppercase tracking-wider flex items-center gap-1">
+        {icon}
+        {label}
+      </div>
+      <div className="text-sm font-medium text-[var(--ink)] mt-1">{value}</div>
+    </div>
+  )
+}
+
+// ─── Plans Tab ──────────────────────────────────────────────────────────────
+
+function PlansTab({ goalId }: { goalId: string }) {
+  const navigate = useNavigate()
+  const { data: plansData = [], isLoading } = usePlans({ goalId })
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8 text-[var(--ink-soft)]">
+        <Loader2 className="w-5 h-5 animate-spin" />
+      </div>
+    )
+  }
+
+  if (plansData.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)] p-6 text-center">
+        <ClipboardList className="w-8 h-8 text-[var(--ink-muted)] mx-auto mb-2" />
+        <p className="text-sm text-[var(--ink-soft)] mb-3">
+          No plans generated yet.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate({ to: '/plans' })}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Generate Plans
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-2">
+      {plansData.map((plan: any) => (
+        <button
+          key={plan.id}
+          type="button"
+          onClick={() => navigate({ to: '/plans' })}
+          className="w-full text-left cursor-pointer"
+        >
+          <PlanCard plan={plan} compact />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ─── Trace Tab ──────────────────────────────────────────────────────────────
+
+function TraceTab({ goalId }: { goalId: string }) {
+  const {
+    data: traceData,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ['trace', 'goal', goalId],
+    queryFn: () =>
+      traceEntity({ data: { entityType: 'goal', entityId: goalId } }),
+  })
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8 text-[var(--ink-soft)]">
+        <Loader2 className="w-5 h-5 animate-spin" />
+      </div>
+    )
+  }
+
+  if (error || !traceData || traceData.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)] p-6 text-center">
+        <GitBranch className="w-8 h-8 text-[var(--ink-muted)] mx-auto mb-2" />
+        <p className="text-sm text-[var(--ink-soft)]">
+          No trace data found for this goal.
+        </p>
+      </div>
+    )
+  }
+
+  // The current goal is the last node in the trace
+  const currentIndex = traceData.length - 1
+
+  return (
+    <div>
+      <p className="text-xs text-[var(--ink-soft)] mb-3">
+        Full lineage from mission to this goal:
+      </p>
+      <TraceChain nodes={traceData} currentIndex={currentIndex} />
+    </div>
+  )
+}
+
+// ─── Activity Tab ───────────────────────────────────────────────────────────
+
+function ActivityTab() {
+  return (
+    <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--surface-1)] p-6 text-center">
+      <Activity className="w-8 h-8 text-[var(--ink-muted)] mx-auto mb-2" />
+      <p className="text-sm text-[var(--ink-soft)]">
+        Activity log coming soon.
+      </p>
     </div>
   )
 }

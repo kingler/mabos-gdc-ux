@@ -5,6 +5,7 @@ import type { ChatMessage as ChatMessageType, ChatComponent } from '#/server/db/
 
 interface ChatMessageProps {
   message: ChatMessageType & { components?: ChatComponent[] }
+  threadId?: string
 }
 
 function formatRelativeTime(timestamp: number): string {
@@ -22,7 +23,7 @@ function formatRelativeTime(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString()
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, threadId }: ChatMessageProps) {
   const isUser = message.role === 'user'
   const isAssistant = message.role === 'assistant'
 
@@ -67,7 +68,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
         {message.components && message.components.length > 0 && (
           <div className="space-y-2 pt-1">
             {message.components.map((comp) => (
-              <ComponentRenderer key={comp.id} component={comp} />
+              <ComponentRenderer key={comp.id} component={comp} threadId={threadId} />
             ))}
           </div>
         )}

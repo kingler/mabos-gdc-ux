@@ -10,6 +10,7 @@ import {
 } from '../db/schema'
 import { eq, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
+import { getImpactAnalysis } from '../functions/impact'
 
 class MockAgentService {
   async processMessage(userMessage: string): Promise<AgentResponse> {
@@ -54,7 +55,7 @@ class MockAgentService {
         const componentType = typeMap[result.entityType]
         if (componentType) {
           return {
-            markdown: `Here is **${code}**:`,
+            markdown: `Here is **${code}**. Want to explore further?`,
             components: [
               {
                 type: componentType as any,
@@ -62,12 +63,86 @@ class MockAgentService {
                 entityId: result.entity.id,
                 actions: ['expand', 'edit', 'delete'],
               },
+              {
+                type: 'option-selector',
+                config: {
+                  options: [
+                    { label: 'Show trace', value: `trace ${code}` },
+                    { label: 'Show plans', value: `plans for ${code}` },
+                    { label: 'No thanks', value: 'no' },
+                  ],
+                },
+              },
             ],
           }
         }
       }
       return {
         markdown: `Could not find an entity with code "${code}".`,
+        components: [],
+      }
+    }
+
+    // ── "generate tasks for {code}" — batch approval flow ────────────────
+    const generateTasksMatch = msg.match(/^generate\s+tasks?\s+(?:for\s+)?(\S+)/i)
+    if (generateTasksMatch) {
+      const code = generateTasksMatch[1]!.toUpperCase()
+      const plan = await db.query.plans.findFirst({
+        where: eq(plans.code, code),
+      })
+      if (plan) {
+        const planTasks = await db.query.tasks.findMany({
+          where: eq(tasks.planId, plan.id),
+        })
+
+        if (planTasks.length === 0) {
+          return {
+            markdown: `No tasks found for plan **${code}**. The plan has no tasks yet.`,
+            components: [],
+          }
+        }
+
+        // Group tasks by phase
+        const phaseMap = new Map<number, typeof planTasks>()
+        for (const task of planTasks) {
+          const phase = task.phase ?? 0
+          if (!phaseMap.has(phase)) phaseMap.set(phase, [])
+          phaseMap.get(phase)!.push(task)
+        }
+
+        const phases = Array.from(phaseMap.entries())
+          .sort(([a], [b]) => a - b)
+          .map(([phase, items]) => ({
+            label: `Phase ${phase}`,
+            items: items.map((t) => ({
+              id: t.id,
+              code: t.code,
+              name: t.name,
+              approved: true,
+            })),
+          }))
+
+        return {
+          markdown: `I found **${planTasks.length}** tasks for plan **${code}**. Review and approve:`,
+          components: [
+            {
+              type: 'batch-approval',
+              config: { phases, planCode: code },
+            },
+            {
+              type: 'option-selector',
+              config: {
+                options: [
+                  { label: 'Approve all', value: `approved all tasks for ${code}` },
+                  { label: 'Reject all', value: `rejected tasks for ${code}` },
+                ],
+              },
+            },
+          ],
+        }
+      }
+      return {
+        markdown: `Could not find a plan with code "${code}".`,
         components: [],
       }
     }
@@ -82,22 +157,49 @@ class MockAgentService {
           result.entityType,
           result.entity.id,
         )
+
+        // Compute impact analysis
+        const impacts = await getImpactAnalysis({
+          data: {
+            entityType: result.entityType,
+            entityId: result.entity.id,
+            changeType: 'delete',
+          },
+        })
+
+        const deleteComponents: AgentResponse['components'] = [
+          {
+            type: 'delete-confirmation',
+            entityType: result.entityType as any,
+            entityId: result.entity.id,
+            actions: ['confirm', 'cancel'],
+            config: {
+              entityCode: code,
+              entityName: (result.entity as any).statement ??
+                (result.entity as any).name ?? code,
+              cascadeItems,
+            },
+          },
+        ]
+
+        // Add impact analysis if there are downstream impacts
+        if (impacts.length > 0) {
+          deleteComponents.push({
+            type: 'impact-analysis',
+            entityType: result.entityType as any,
+            entityId: result.entity.id,
+            config: {
+              entityCode: code,
+              changeType: 'delete',
+              impacts,
+              totalAffected: impacts.reduce((sum, i) => sum + i.count, 0),
+            },
+          })
+        }
+
         return {
           markdown: `Are you sure you want to delete **${code}**? This action cannot be undone.`,
-          components: [
-            {
-              type: 'delete-confirmation',
-              entityType: result.entityType as any,
-              entityId: result.entity.id,
-              actions: ['confirm', 'cancel'],
-              config: {
-                entityCode: code,
-                entityName: (result.entity as any).statement ??
-                  (result.entity as any).name ?? code,
-                cascadeItems,
-              },
-            },
-          ],
+          components: deleteComponents,
         }
       }
       return {
@@ -118,33 +220,118 @@ class MockAgentService {
       if (result) {
         const entity = result.entity as Record<string, unknown>
         const oldValue = entity[field] ?? entity[this.camelCase(field)]
-        return {
-          markdown: `Here are the proposed changes to **${code}**:`,
-          components: [
-            {
-              type: 'diff-view',
+
+        const editComponents: AgentResponse['components'] = [
+          {
+            type: 'diff-view',
+            entityType: result.entityType as any,
+            entityId: result.entity.id,
+            actions: ['approve', 'reject'],
+            config: {
+              entityCode: code,
+              field,
+              newValue,
+              fields: [
+                {
+                  label: field,
+                  oldValue: oldValue != null ? String(oldValue) : '(empty)',
+                  newValue,
+                },
+              ],
+            },
+          },
+        ]
+
+        // Check for downstream impact if editing important fields
+        const impactFields = ['status', 'priority', 'type']
+        if (impactFields.includes(field.toLowerCase())) {
+          const impacts = await getImpactAnalysis({
+            data: {
+              entityType: result.entityType,
+              entityId: result.entity.id,
+              changeType: 'update',
+            },
+          })
+
+          if (impacts.length > 0) {
+            editComponents.push({
+              type: 'impact-analysis',
               entityType: result.entityType as any,
               entityId: result.entity.id,
-              actions: ['approve', 'reject'],
               config: {
                 entityCode: code,
-                field,
-                newValue,
-                fields: [
-                  {
-                    label: field,
-                    oldValue: oldValue != null ? String(oldValue) : '(empty)',
-                    newValue,
-                  },
-                ],
+                changeType: 'update',
+                impacts,
+                totalAffected: impacts.reduce((sum, i) => sum + i.count, 0),
               },
-            },
-          ],
+            })
+          }
+        }
+
+        return {
+          markdown: `Here are the proposed changes to **${code}**:`,
+          components: editComponents,
         }
       }
       return {
         markdown: `Could not find an entity with code "${code}".`,
         components: [],
+      }
+    }
+
+    // ── "run pipeline" or "decompose all {code}" ──────────────────────────
+    const pipelineMatch = msg.match(
+      /^(?:run\s+pipeline|decompose\s+all)\s*(\S*)/i,
+    )
+    if (pipelineMatch) {
+      const code = pipelineMatch[1]?.toUpperCase() || 'RG-001'
+      return {
+        markdown: `Running full decomposition pipeline for **${code}**:`,
+        components: [
+          {
+            type: 'pipeline-progress' as any,
+            config: {
+              title: `Pipeline: Goal Decomposition — ${code}`,
+              currentStageIndex: 2,
+              totalDuration: '6.8s',
+              stages: [
+                {
+                  id: 'analyze',
+                  label: 'Analyze goal structure',
+                  status: 'completed',
+                  duration: '1.2s',
+                  output: 'Identified 3 sub-goal opportunities',
+                },
+                {
+                  id: 'refine',
+                  label: 'Refine sub-goals',
+                  status: 'completed',
+                  duration: '2.1s',
+                  output: 'Generated and validated sub-goals',
+                },
+                {
+                  id: 'plans',
+                  label: 'Generate plans',
+                  status: 'running',
+                  duration: '2.3s',
+                  output: 'Creating PLN-001-001...',
+                },
+                {
+                  id: 'tasks',
+                  label: 'Create tasks',
+                  status: 'pending',
+                  description: 'Waiting...',
+                },
+                {
+                  id: 'actions',
+                  label: 'Map actions',
+                  status: 'pending',
+                  description: 'Waiting...',
+                },
+              ],
+            },
+          },
+        ],
       }
     }
 
@@ -253,13 +440,22 @@ class MockAgentService {
           updatedAt: now,
         })
         return {
-          markdown: `I've drafted a new goal **${code}** for your review:`,
+          markdown: `I've drafted a new goal **${code}** for your review. Want me to generate sub-goals and plans?`,
           components: [
             {
               type: 'goal-card',
               entityType: 'goal',
               entityId: id,
               actions: ['approve', 'edit', 'cancel'],
+            },
+            {
+              type: 'option-selector',
+              config: {
+                options: [
+                  { label: 'Yes, generate all', value: 'yes' },
+                  { label: 'No, just the goal', value: 'no' },
+                ],
+              },
             },
           ],
         }
@@ -331,7 +527,7 @@ class MockAgentService {
 
     // ── Default ──────────────────────────────────────────────────────────
     return {
-      markdown: `I understand your request: "${userMessage}". Here are some things I can do:\n\n- **show {code}** — view a specific entity\n- **trace {code}** — trace lineage to mission\n- **decompose {code}** — show goal tree\n- **plans for {code}** — list plans for a goal\n- **tasks for {code}** — list tasks for a plan\n- **create goal {description}** — draft a new goal\n- **edit {code} {field} to {value}** — propose a change\n- **delete {code}** — delete an entity\n- **list goals/plans/tasks/actions** — show all entities`,
+      markdown: `I understand your request: "${userMessage}". Here are some things I can do:\n\n- **show {code}** — view a specific entity\n- **trace {code}** — trace lineage to mission\n- **decompose {code}** — show goal tree\n- **plans for {code}** — list plans for a goal\n- **tasks for {code}** — list tasks for a plan\n- **generate tasks for {code}** — review tasks for a plan\n- **create goal {description}** — draft a new goal\n- **edit {code} {field} to {value}** — propose a change\n- **delete {code}** — delete an entity\n- **list goals/plans/tasks/actions** — show all entities`,
       components: [],
     }
   }

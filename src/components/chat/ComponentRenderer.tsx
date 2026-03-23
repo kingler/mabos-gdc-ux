@@ -21,11 +21,16 @@ import { DeleteConfirmation } from '#/components/shared/DeleteConfirmation'
 import { TraceChain } from '#/components/shared/TraceChain'
 import { InlineEditForm } from '#/components/shared/InlineEditForm'
 import { BatchApproval } from '#/components/shared/BatchApproval'
+import { OptionSelector } from '#/components/chat/OptionSelector'
+import { useSendMessage } from '#/lib/hooks/use-chat'
 import type { Goal, Plan, Task, Action } from '#/lib/types'
-import { Loader2, TreePine, CheckCircle2, XCircle } from 'lucide-react'
+import { PipelineProgress } from './PipelineProgress'
+import type { PipelineStage } from './PipelineProgress'
+import { Loader2, TreePine, CheckCircle2, XCircle, AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react'
 
 interface ComponentRendererProps {
   component: ChatComponent
+  threadId?: string
 }
 
 type ComponentMode = 'view' | 'editing' | 'deleting' | 'deleted' | 'applied'
@@ -768,20 +773,167 @@ function GoalTreeRenderer({ entityId }: { entityId: string }) {
   )
 }
 
-function BatchApprovalRenderer({ configJson }: { configJson: string | null }) {
+function BatchApprovalRenderer({ configJson, threadId }: { configJson: string | null; threadId?: string }) {
   const config = parseConfig(configJson)
-  const phases =
+  const sendMessage = useSendMessage()
+  const [items, setItems] = useState<Array<{
+    label: string
+    items: Array<{ id: string; code: string; name: string; approved: boolean }>
+  }>>(() =>
     (config.phases as Array<{
       label: string
       items: Array<{ id: string; code: string; name: string; approved: boolean }>
-    }>) ?? []
+    }>) ?? [],
+  )
+  const planCode = (config.planCode as string) ?? ''
 
-  return <BatchApproval phases={phases} />
+  function handleToggle(id: string, approved: boolean) {
+    setItems((prev) =>
+      prev.map((phase) => ({
+        ...phase,
+        items: phase.items.map((item) =>
+          item.id === id ? { ...item, approved } : item,
+        ),
+      })),
+    )
+  }
+
+  return (
+    <BatchApproval
+      phases={items}
+      onApproveAll={() => {
+        if (threadId) {
+          sendMessage.mutate({ threadId, content: `approved all tasks for ${planCode}` })
+        }
+      }}
+      onReject={() => {
+        if (threadId) {
+          sendMessage.mutate({ threadId, content: `rejected tasks for ${planCode}` })
+        }
+      }}
+      onToggleItem={handleToggle}
+    />
+  )
+}
+
+function OptionSelectorRenderer({ configJson, threadId }: { configJson: string | null; threadId?: string }) {
+  const config = parseConfig(configJson)
+  const sendMessage = useSendMessage()
+  const options =
+    (config.options as Array<{ label: string; value: string }>) ?? []
+
+  function handleSelect(value: string) {
+    if (threadId) {
+      sendMessage.mutate({ threadId, content: value })
+    }
+  }
+
+  return <OptionSelector options={options} onSelect={handleSelect} />
+}
+
+function ImpactAnalysisRenderer({ configJson, threadId }: { configJson: string | null; threadId?: string }) {
+  const config = parseConfig(configJson)
+  const sendMessage = useSendMessage()
+  const entityCode = (config.entityCode as string) ?? ''
+  const changeType = (config.changeType as string) ?? 'delete'
+  const impacts =
+    (config.impacts as Array<{
+      entityType: string
+      count: number
+      description: string
+      severity: 'high' | 'medium' | 'low'
+    }>) ?? []
+  const totalAffected = (config.totalAffected as number) ?? 0
+
+  const severityColors: Record<string, string> = {
+    high: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/50',
+    medium: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-900/50',
+    low: 'bg-[var(--surface-2)] text-[var(--ink-soft)] border-[var(--line)]',
+  }
+
+  const maxSeverity = impacts.reduce((max, i) => {
+    const order = { high: 3, medium: 2, low: 1 }
+    return order[i.severity] > order[max] ? i.severity : max
+  }, 'low' as 'high' | 'medium' | 'low')
+
+  return (
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)]">
+        <AlertTriangle className={`h-4 w-4 shrink-0 ${maxSeverity === 'high' ? 'text-red-500' : maxSeverity === 'medium' ? 'text-amber-500' : 'text-[var(--ink-soft)]'}`} />
+        <span className="text-sm font-semibold text-[var(--ink)]">
+          Impact Analysis
+        </span>
+        <span className="text-xs text-[var(--ink-soft)]">
+          {totalAffected} downstream entit{totalAffected === 1 ? 'y' : 'ies'} affected
+        </span>
+      </div>
+
+      {/* Impact items */}
+      <div className="divide-y divide-[var(--line)]">
+        {impacts.map((impact, i) => (
+          <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+            <span
+              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${severityColors[impact.severity]}`}
+            >
+              {impact.severity}
+            </span>
+            <span className="text-sm text-[var(--ink)]">{impact.description}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center gap-2 px-4 py-3 border-t border-[var(--line)]">
+        <button
+          type="button"
+          onClick={() => {
+            if (threadId) {
+              sendMessage.mutate({ threadId, content: `recalculate ${entityCode}` })
+            }
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Recalculate
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (threadId) {
+              sendMessage.mutate({ threadId, content: 'keep as-is' })
+            }
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-sm font-medium text-[var(--ink-soft)] hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
+        >
+          <ShieldCheck className="h-3.5 w-3.5" />
+          Keep as-is
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function PipelineProgressRenderer({ configJson }: { configJson: string | null }) {
+  const config = parseConfig(configJson)
+  const title = (config.title as string) ?? 'Pipeline'
+  const stages = (config.stages as PipelineStage[]) ?? []
+  const currentStageIndex = (config.currentStageIndex as number) ?? 0
+  const totalDuration = (config.totalDuration as string) ?? undefined
+
+  return (
+    <PipelineProgress
+      title={title}
+      stages={stages}
+      currentStageIndex={currentStageIndex}
+      totalDuration={totalDuration}
+    />
+  )
 }
 
 // ─── Main ComponentRenderer ────────────────────────────────────────────────
 
-export function ComponentRenderer({ component }: ComponentRendererProps) {
+export function ComponentRenderer({ component, threadId }: ComponentRendererProps) {
   switch (component.componentType) {
     case 'goal-card':
       return component.entityId ? (
@@ -854,7 +1006,16 @@ export function ComponentRenderer({ component }: ComponentRendererProps) {
       )
 
     case 'batch-approval':
-      return <BatchApprovalRenderer configJson={component.configJson} />
+      return <BatchApprovalRenderer configJson={component.configJson} threadId={threadId} />
+
+    case 'option-selector':
+      return <OptionSelectorRenderer configJson={component.configJson} threadId={threadId} />
+
+    case 'impact-analysis':
+      return <ImpactAnalysisRenderer configJson={component.configJson} threadId={threadId} />
+
+    case 'pipeline-progress':
+      return <PipelineProgressRenderer configJson={component.configJson} />
 
     default:
       return null

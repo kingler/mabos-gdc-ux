@@ -174,3 +174,12 @@ body,
     transform: translateY(0);
   }
 }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.pipeline-pulse {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}

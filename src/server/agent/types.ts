@@ -5,6 +5,7 @@ export type ComponentType =
   | 'trace-chain' | 'diff-view' | 'delete-confirmation'
   | 'batch-approval' | 'dag-fragment' | 'inline-edit-form'
   | 'impact-analysis' | 'option-selector'
+  | 'pipeline-progress'
 
 export type EntityType = 'goal' | 'plan' | 'task' | 'action' | 'category' | 'project' | 'obstacle'
 
