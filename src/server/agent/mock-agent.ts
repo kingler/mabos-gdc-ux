@@ -11,10 +11,48 @@ import {
 import { eq, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { getImpactAnalysis } from '../functions/impact'
+import { searchEntities } from '../functions/search'
 
 class MockAgentService {
   async processMessage(userMessage: string): Promise<AgentResponse> {
     const msg = userMessage.toLowerCase().trim()
+
+    // ── "search {query}" or "find {query}" ──────────────────────────────
+    const searchMatch = msg.match(/^(?:search|find)\s+(.+)/i)
+    if (searchMatch) {
+      const query = searchMatch[1]!.trim()
+      const results = await searchEntities({ data: query })
+
+      if (results.length === 0) {
+        return {
+          markdown: `No results found for "${query}". Try a different search term.`,
+          components: [],
+        }
+      }
+
+      const typeToComponent: Record<string, string> = {
+        goal: 'goal-list',
+        plan: 'plan-list',
+        task: 'task-list',
+        action: 'action-list',
+      }
+
+      // Group results by entity type
+      const grouped = new Map<string, typeof results>()
+      for (const r of results) {
+        if (!grouped.has(r.entityType)) grouped.set(r.entityType, [])
+        grouped.get(r.entityType)!.push(r)
+      }
+
+      const summaryLines = [...grouped.entries()].map(
+        ([type, items]) => `- **${items.length}** ${type}${items.length > 1 ? 's' : ''}`,
+      )
+
+      return {
+        markdown: `Found **${results.length}** results for "${query}":\n\n${summaryLines.join('\n')}\n\n${results.map((r) => `- \`${r.code}\` (${r.entityType}) — ${r.label}`).join('\n')}`,
+        components: [],
+      }
+    }
 
     // ── "trace {code}" ────────────────────────────────────────────────────
     const traceMatch = msg.match(/^trace\s+(\S+)/i)
@@ -527,7 +565,7 @@ class MockAgentService {
 
     // ── Default ──────────────────────────────────────────────────────────
     return {
-      markdown: `I understand your request: "${userMessage}". Here are some things I can do:\n\n- **show {code}** — view a specific entity\n- **trace {code}** — trace lineage to mission\n- **decompose {code}** — show goal tree\n- **plans for {code}** — list plans for a goal\n- **tasks for {code}** — list tasks for a plan\n- **generate tasks for {code}** — review tasks for a plan\n- **create goal {description}** — draft a new goal\n- **edit {code} {field} to {value}** — propose a change\n- **delete {code}** — delete an entity\n- **list goals/plans/tasks/actions** — show all entities`,
+      markdown: `I understand your request: "${userMessage}". Here are some things I can do:\n\n- **show {code}** — view a specific entity\n- **trace {code}** — trace lineage to mission\n- **search {query}** — search across all entities\n- **decompose {code}** — show goal tree\n- **plans for {code}** — list plans for a goal\n- **tasks for {code}** — list tasks for a plan\n- **generate tasks for {code}** — review tasks for a plan\n- **create goal {description}** — draft a new goal\n- **edit {code} {field} to {value}** — propose a change\n- **delete {code}** — delete an entity\n- **list goals/plans/tasks/actions** — show all entities`,
       components: [],
     }
   }

@@ -1,9 +1,13 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus, Trash2, Pencil } from 'lucide-react'
+import { cn } from '#/lib/utils'
 import { useActions, useDeleteAction } from '#/lib/hooks/use-actions'
 import { useTasks } from '#/lib/hooks/use-tasks'
 import { ActionCard } from '#/components/entities/ActionCard'
+import { ErrorBoundary } from '#/components/shared/ErrorBoundary'
+import { SkeletonList } from '#/components/shared/Skeleton'
+import { useKeyboardNav } from '#/lib/hooks/use-keyboard-nav'
 import type { Action } from '#/lib/types'
 
 export const Route = createFileRoute('/_app/actions')({
@@ -63,10 +67,28 @@ function ActionsPage() {
     }
   }
 
+  // Keyboard navigation
+  const [kbIndex, setKbIndex] = useState(-1)
+
+  const handleKbConfirm = useCallback(
+    (action: Action) => {
+      setSelectedActionId(action.id)
+    },
+    [],
+  )
+
+  const { containerRef: actionListRef } = useKeyboardNav({
+    items: actions ?? [],
+    selectedIndex: kbIndex,
+    onSelect: setKbIndex,
+    onConfirm: handleKbConfirm,
+    enabled: !!actions && actions.length > 0,
+  })
+
   return (
-    <div className="flex h-full">
+    <div className="flex flex-col md:flex-row h-full">
       {/* ── Left panel ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
+      <div className="w-full md:w-[350px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Filter bar */}
         <div className="p-3 space-y-2 border-b border-[var(--line)]">
           <div className="flex items-center justify-between">
@@ -138,27 +160,30 @@ function ActionsPage() {
         </div>
 
         {/* Action list */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div ref={actionListRef} tabIndex={0} className="flex-1 overflow-y-auto p-3 space-y-2 focus:outline-none">
           {isLoading && (
-            <div className="text-sm text-[var(--ink-soft)] py-6 text-center">
-              Loading actions...
-            </div>
+            <SkeletonList count={6} />
           )}
           {!isLoading && (!actions || actions.length === 0) && (
             <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
               No actions found.
             </div>
           )}
-          {actions?.map((action: Action) => (
+          {actions?.map((action: Action, i: number) => (
             <button
               key={action.id}
               type="button"
+              data-kb-item
               onClick={() => setSelectedActionId(action.id)}
-              className={`w-full text-left rounded-lg transition-colors ${
+              className={cn(
+                'w-full text-left rounded-lg transition-colors',
                 selectedActionId === action.id
                   ? 'ring-2 ring-[var(--accent)] ring-offset-1'
-                  : ''
-              }`}
+                  : '',
+                kbIndex === i && selectedActionId !== action.id
+                  ? 'bg-[var(--surface-2)]'
+                  : '',
+              )}
             >
               <ActionCard action={action} compact />
             </button>
@@ -168,6 +193,7 @@ function ActionsPage() {
 
       {/* ── Right panel ── */}
       <div className="flex-1 overflow-y-auto p-6">
+        <ErrorBoundary>
         {!selectedAction ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-[var(--ink-soft)]">
@@ -232,6 +258,7 @@ function ActionsPage() {
             )}
           </div>
         )}
+        </ErrorBoundary>
       </div>
     </div>
   )

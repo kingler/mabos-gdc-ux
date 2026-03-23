@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus, MessageSquare, Trash2, Loader2 } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import { useChatThreads, useCreateThread, useDeleteThread } from '#/lib/hooks/use-chat'
 import { ChatThread, ChatInput } from '#/components/chat'
+import { SkeletonList } from '#/components/shared/Skeleton'
+import { useKeyboardNav } from '#/lib/hooks/use-keyboard-nav'
 
 export const Route = createFileRoute('/_app/chat')({
   component: ChatPage,
@@ -58,10 +60,28 @@ function ChatPage() {
     deleteThread.mutate(id)
   }
 
+  // Keyboard navigation for thread list
+  const [kbIndex, setKbIndex] = useState(-1)
+
+  const handleKbConfirm = useCallback(
+    (thread: NonNullable<typeof threads>[number]) => {
+      setActiveThreadId(thread.id)
+    },
+    [],
+  )
+
+  const { containerRef: threadListRef } = useKeyboardNav({
+    items: threads ?? [],
+    selectedIndex: kbIndex,
+    onSelect: setKbIndex,
+    onConfirm: handleKbConfirm,
+    enabled: !!threads && threads.length > 0,
+  })
+
   return (
-    <div className="flex h-full">
+    <div className="flex flex-col md:flex-row h-full">
       {/* Left panel — Thread list */}
-      <div className="flex w-[280px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--surface-1)]">
+      <div className="flex w-full md:w-[280px] shrink-0 flex-col border-b md:border-b-0 md:border-r border-[var(--line)] bg-[var(--surface-1)]">
         {/* New chat button */}
         <div className="shrink-0 border-b border-[var(--line)] p-3">
           <button
@@ -84,15 +104,10 @@ function ChatPage() {
         </div>
 
         {/* Thread list */}
-        <div className="flex-1 overflow-y-auto">
+        <div ref={threadListRef} tabIndex={0} className="flex-1 overflow-y-auto focus:outline-none">
           {threadsLoading ? (
-            <div className="space-y-1 p-2">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="animate-pulse rounded-lg p-3">
-                  <div className="h-4 w-3/4 rounded bg-[var(--surface-2)]" />
-                  <div className="mt-1.5 h-3 w-1/3 rounded bg-[var(--surface-2)]" />
-                </div>
-              ))}
+            <div className="p-2">
+              <SkeletonList count={5} />
             </div>
           ) : !threads || threads.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-6 text-center">
@@ -101,9 +116,10 @@ function ChatPage() {
             </div>
           ) : (
             <div className="space-y-0.5 p-2">
-              {threads.map((thread) => (
+              {threads.map((thread, i) => (
                 <div
                   key={thread.id}
+                  data-kb-item
                   className="group relative"
                 >
                   <button
@@ -114,6 +130,9 @@ function ChatPage() {
                       activeThreadId === thread.id
                         ? 'bg-[var(--surface-2)] text-[var(--ink)]'
                         : 'text-[var(--ink)] hover:bg-[var(--surface-2)]',
+                      kbIndex === i && activeThreadId !== thread.id
+                        ? 'bg-[var(--surface-2)]'
+                        : '',
                     )}
                   >
                     <span className="truncate text-sm font-medium">

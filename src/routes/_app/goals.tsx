@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -33,6 +33,9 @@ import { GoalTree } from '#/components/entities/GoalTree'
 import { InlineEditForm } from '#/components/shared/InlineEditForm'
 import { DeleteConfirmation } from '#/components/shared/DeleteConfirmation'
 import { TraceChain } from '#/components/shared/TraceChain'
+import { ErrorBoundary } from '#/components/shared/ErrorBoundary'
+import { SkeletonList } from '#/components/shared/Skeleton'
+import { useKeyboardNav } from '#/lib/hooks/use-keyboard-nav'
 import { traceEntity } from '#/server/functions/trace'
 import type { Goal, Category } from '#/lib/types'
 
@@ -106,6 +109,33 @@ function GoalsPage() {
       return aOrder - bOrder
     })
   }, [goals, categoryMap])
+
+  // Flatten goals for keyboard navigation
+  const flatGoals = useMemo(() => {
+    const result: Goal[] = []
+    for (const [, group] of groupedGoals) {
+      result.push(...group.goals)
+    }
+    return result
+  }, [groupedGoals])
+
+  const [kbIndex, setKbIndex] = useState(-1)
+
+  const handleKbConfirm = useCallback(
+    (goal: Goal) => {
+      setSelectedGoalId(goal.id)
+      setMode('view')
+    },
+    [],
+  )
+
+  const { containerRef: goalListRef } = useKeyboardNav({
+    items: flatGoals,
+    selectedIndex: kbIndex,
+    onSelect: setKbIndex,
+    onConfirm: handleKbConfirm,
+    enabled: flatGoals.length > 0,
+  })
 
   // Extract child goals from tree for GoalTree component
   const treeChildGoals = useMemo(() => {
@@ -204,9 +234,9 @@ function GoalsPage() {
   }
 
   return (
-    <div className="flex h-full">
+    <div className="flex flex-col md:flex-row h-full">
       {/* ── Left Panel: Goal list with filters ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
+      <div className="w-full md:w-[350px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Header */}
         <div className="px-4 pt-5 pb-3">
           <h1 className="text-lg font-bold text-[var(--ink)] flex items-center gap-2">
@@ -256,10 +286,14 @@ function GoalsPage() {
         </div>
 
         {/* Goal list */}
-        <div className="flex-1 overflow-auto px-3 pb-3">
+        <div
+          ref={goalListRef}
+          tabIndex={0}
+          className="flex-1 overflow-auto px-3 pb-3 focus:outline-none"
+        >
           {goalsLoading ? (
-            <div className="flex items-center justify-center py-12 text-[var(--ink-soft)]">
-              <Loader2 className="w-5 h-5 animate-spin" />
+            <div className="px-1 py-2">
+              <SkeletonList count={8} />
             </div>
           ) : groupedGoals.length === 0 ? (
             <div className="text-sm text-[var(--ink-soft)] py-8 text-center">
@@ -273,6 +307,7 @@ function GoalsPage() {
                 categoryCode={group.category?.code ?? ''}
                 goals={group.goals}
                 selectedGoalId={selectedGoalId}
+                kbHighlightId={kbIndex >= 0 ? flatGoals[kbIndex]?.id ?? null : null}
                 onSelectGoal={handleSelectGoal}
               />
             ))
@@ -294,33 +329,35 @@ function GoalsPage() {
 
       {/* ── Right Panel: Detail ── */}
       <div className="flex-1 overflow-auto p-6">
-        {mode === 'create' ? (
-          <CreateGoalPanel
-            categories={categoriesData}
-            onSave={handleCreateGoal}
-            onCancel={() => setMode('view')}
-          />
-        ) : selectedGoal ? (
-          <GoalDetailPanel
-            goal={selectedGoal}
-            category={categoryMap.get(selectedGoal.categoryId)}
-            childGoals={treeChildGoals}
-            obstacles={selectedObstacles}
-            mode={mode}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-            onCancelEdit={handleCancelEdit}
-            onSaveEdit={handleSaveEdit}
-            onConfirmDelete={handleConfirmDelete}
-            onCancelDelete={() => setMode('view')}
-            onGoalClick={handleSelectGoal}
-            onAddSubGoal={() => {
-              setMode('create')
-            }}
-          />
-        ) : (
-          <EmptyState />
-        )}
+        <ErrorBoundary>
+          {mode === 'create' ? (
+            <CreateGoalPanel
+              categories={categoriesData}
+              onSave={handleCreateGoal}
+              onCancel={() => setMode('view')}
+            />
+          ) : selectedGoal ? (
+            <GoalDetailPanel
+              goal={selectedGoal}
+              category={categoryMap.get(selectedGoal.categoryId)}
+              childGoals={treeChildGoals}
+              obstacles={selectedObstacles}
+              mode={mode}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onCancelEdit={handleCancelEdit}
+              onSaveEdit={handleSaveEdit}
+              onConfirmDelete={handleConfirmDelete}
+              onCancelDelete={() => setMode('view')}
+              onGoalClick={handleSelectGoal}
+              onAddSubGoal={() => {
+                setMode('create')
+              }}
+            />
+          ) : (
+            <EmptyState />
+          )}
+        </ErrorBoundary>
       </div>
     </div>
   )
@@ -362,12 +399,14 @@ function CategoryGroup({
   categoryCode,
   goals,
   selectedGoalId,
+  kbHighlightId,
   onSelectGoal,
 }: {
   categoryName: string
   categoryCode: string
   goals: Goal[]
   selectedGoalId: string | null
+  kbHighlightId: string | null
   onSelectGoal: (id: string) => void
 }) {
   const [expanded, setExpanded] = useState(true)
@@ -395,11 +434,15 @@ function CategoryGroup({
             <button
               key={goal.id}
               type="button"
+              data-kb-item
               onClick={() => onSelectGoal(goal.id)}
               className={cn(
                 'w-full text-left rounded-lg transition-colors cursor-pointer',
                 selectedGoalId === goal.id
                   ? 'ring-2 ring-[var(--accent)] ring-offset-1'
+                  : '',
+                kbHighlightId === goal.id && selectedGoalId !== goal.id
+                  ? 'bg-[var(--surface-2)]'
                   : '',
               )}
             >

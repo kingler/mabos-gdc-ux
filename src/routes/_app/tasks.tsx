@@ -1,11 +1,15 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus, Trash2, Pencil } from 'lucide-react'
+import { cn } from '#/lib/utils'
 import { useTasks, useTask, useDeleteTask } from '#/lib/hooks/use-tasks'
 import { useActions } from '#/lib/hooks/use-actions'
 import { usePlans } from '#/lib/hooks/use-plans'
 import { TaskCard } from '#/components/entities/TaskCard'
 import { ActionCard } from '#/components/entities/ActionCard'
+import { ErrorBoundary } from '#/components/shared/ErrorBoundary'
+import { SkeletonList } from '#/components/shared/Skeleton'
+import { useKeyboardNav } from '#/lib/hooks/use-keyboard-nav'
 import type { Task } from '#/lib/types'
 
 export const Route = createFileRoute('/_app/tasks')({
@@ -53,10 +57,28 @@ function TasksPage() {
     }
   }
 
+  // Keyboard navigation
+  const [kbIndex, setKbIndex] = useState(-1)
+
+  const handleKbConfirm = useCallback(
+    (task: Task) => {
+      setSelectedTaskId(task.id)
+    },
+    [],
+  )
+
+  const { containerRef: taskListRef } = useKeyboardNav({
+    items: tasks ?? [],
+    selectedIndex: kbIndex,
+    onSelect: setKbIndex,
+    onConfirm: handleKbConfirm,
+    enabled: !!tasks && tasks.length > 0,
+  })
+
   return (
-    <div className="flex h-full">
+    <div className="flex flex-col md:flex-row h-full">
       {/* ── Left panel ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
+      <div className="w-full md:w-[350px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Filter bar */}
         <div className="p-3 space-y-2 border-b border-[var(--line)]">
           <div className="flex items-center justify-between">
@@ -115,27 +137,30 @@ function TasksPage() {
         </div>
 
         {/* Task list */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div ref={taskListRef} tabIndex={0} className="flex-1 overflow-y-auto p-3 space-y-2 focus:outline-none">
           {isLoading && (
-            <div className="text-sm text-[var(--ink-soft)] py-6 text-center">
-              Loading tasks...
-            </div>
+            <SkeletonList count={6} />
           )}
           {!isLoading && (!tasks || tasks.length === 0) && (
             <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
               No tasks found.
             </div>
           )}
-          {tasks?.map((task: Task) => (
+          {tasks?.map((task: Task, i: number) => (
             <button
               key={task.id}
               type="button"
+              data-kb-item
               onClick={() => setSelectedTaskId(task.id)}
-              className={`w-full text-left rounded-lg transition-colors ${
+              className={cn(
+                'w-full text-left rounded-lg transition-colors',
                 selectedTaskId === task.id
                   ? 'ring-2 ring-[var(--accent)] ring-offset-1'
-                  : ''
-              }`}
+                  : '',
+                kbIndex === i && selectedTaskId !== task.id
+                  ? 'bg-[var(--surface-2)]'
+                  : '',
+              )}
             >
               <TaskCard task={task} compact />
             </button>
@@ -145,6 +170,7 @@ function TasksPage() {
 
       {/* ── Right panel ── */}
       <div className="flex-1 overflow-y-auto p-6">
+        <ErrorBoundary>
         {!selectedTask ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-[var(--ink-soft)]">
@@ -227,6 +253,7 @@ function TasksPage() {
             </div>
           </div>
         )}
+        </ErrorBoundary>
       </div>
     </div>
   )

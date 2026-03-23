@@ -1,12 +1,16 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus, Trash2, Pencil } from 'lucide-react'
+import { cn } from '#/lib/utils'
 import { usePlans, useDeletePlan } from '#/lib/hooks/use-plans'
 import { useTasks } from '#/lib/hooks/use-tasks'
 import { useActions } from '#/lib/hooks/use-actions'
 import { useGoals } from '#/lib/hooks/use-goals'
 import { PlanCard } from '#/components/entities/PlanCard'
 import { PlanTaskActionTree } from '#/components/entities/PlanTaskActionTree'
+import { ErrorBoundary } from '#/components/shared/ErrorBoundary'
+import { SkeletonList } from '#/components/shared/Skeleton'
+import { useKeyboardNav } from '#/lib/hooks/use-keyboard-nav'
 import type { Plan } from '#/lib/types'
 
 export const Route = createFileRoute('/_app/plans')({
@@ -58,10 +62,28 @@ function PlansPage() {
     }
   }
 
+  // Keyboard navigation
+  const [kbIndex, setKbIndex] = useState(-1)
+
+  const handleKbConfirm = useCallback(
+    (plan: Plan) => {
+      setSelectedPlanId(plan.id)
+    },
+    [],
+  )
+
+  const { containerRef: planListRef } = useKeyboardNav({
+    items: plans ?? [],
+    selectedIndex: kbIndex,
+    onSelect: setKbIndex,
+    onConfirm: handleKbConfirm,
+    enabled: !!plans && plans.length > 0,
+  })
+
   return (
-    <div className="flex h-full">
+    <div className="flex flex-col md:flex-row h-full">
       {/* ── Left panel ── */}
-      <div className="w-[350px] shrink-0 border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
+      <div className="w-full md:w-[350px] shrink-0 border-b md:border-b-0 md:border-r border-[var(--line)] flex flex-col bg-[var(--surface-1)]">
         {/* Filter bar */}
         <div className="p-3 space-y-2 border-b border-[var(--line)]">
           <div className="flex items-center justify-between">
@@ -107,27 +129,30 @@ function PlansPage() {
         </div>
 
         {/* Plan list */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        <div ref={planListRef} tabIndex={0} className="flex-1 overflow-y-auto p-3 space-y-2 focus:outline-none">
           {isLoading && (
-            <div className="text-sm text-[var(--ink-soft)] py-6 text-center">
-              Loading plans...
-            </div>
+            <SkeletonList count={6} />
           )}
           {!isLoading && (!plans || plans.length === 0) && (
             <div className="text-sm text-[var(--ink-soft)] py-6 text-center rounded-xl border border-dashed border-[var(--line)]">
               No plans found.
             </div>
           )}
-          {plans?.map((plan: Plan) => (
+          {plans?.map((plan: Plan, i: number) => (
             <button
               key={plan.id}
               type="button"
+              data-kb-item
               onClick={() => setSelectedPlanId(plan.id)}
-              className={`w-full text-left rounded-lg transition-colors ${
+              className={cn(
+                'w-full text-left rounded-lg transition-colors',
                 selectedPlanId === plan.id
                   ? 'ring-2 ring-[var(--accent)] ring-offset-1'
-                  : ''
-              }`}
+                  : '',
+                kbIndex === i && selectedPlanId !== plan.id
+                  ? 'bg-[var(--surface-2)]'
+                  : '',
+              )}
             >
               <PlanCard plan={plan} compact />
             </button>
@@ -137,6 +162,7 @@ function PlansPage() {
 
       {/* ── Right panel ── */}
       <div className="flex-1 overflow-y-auto p-6">
+        <ErrorBoundary>
         {!selectedPlan ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center text-[var(--ink-soft)]">
@@ -196,6 +222,7 @@ function PlansPage() {
             </div>
           </div>
         )}
+        </ErrorBoundary>
       </div>
     </div>
   )

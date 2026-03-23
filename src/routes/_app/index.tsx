@@ -4,6 +4,7 @@ import { Target, Map, ListChecks, Zap, Plus, MessageSquare, Database } from 'luc
 import { cn } from '#/lib/utils'
 import { useDashboardStats } from '#/lib/hooks/use-dashboard'
 import { runSeed } from '#/server/functions/seed'
+import { SkeletonStatCard } from '#/components/shared/Skeleton'
 
 export const Route = createFileRoute('/_app/')({
   component: DashboardPage,
@@ -151,8 +152,16 @@ function DashboardPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--accent)] border-t-transparent" />
+      <div className="mx-auto max-w-6xl space-y-8 p-6">
+        <div>
+          <div className="h-7 w-40 animate-pulse rounded bg-[var(--surface-3)]" />
+          <div className="mt-2 h-4 w-64 animate-pulse rounded bg-[var(--surface-3)]" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <SkeletonStatCard key={i} />
+          ))}
+        </div>
       </div>
     )
   }

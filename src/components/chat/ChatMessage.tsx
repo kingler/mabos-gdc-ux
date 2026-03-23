@@ -1,6 +1,7 @@
 import { User, Bot } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import { ComponentRenderer } from './ComponentRenderer'
+import { ErrorBoundary } from '#/components/shared/ErrorBoundary'
 import type { ChatMessage as ChatMessageType, ChatComponent } from '#/server/db/schema'
 
 interface ChatMessageProps {
@@ -68,7 +69,9 @@ export function ChatMessage({ message, threadId }: ChatMessageProps) {
         {message.components && message.components.length > 0 && (
           <div className="space-y-2 pt-1">
             {message.components.map((comp) => (
-              <ComponentRenderer key={comp.id} component={comp} threadId={threadId} />
+              <ErrorBoundary key={comp.id}>
+                <ComponentRenderer component={comp} threadId={threadId} />
+              </ErrorBoundary>
             ))}
           </div>
         )}
