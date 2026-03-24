@@ -7,6 +7,8 @@ export const missions = sqliteTable('missions', {
   id: text('id').primaryKey(),
   statement: text('statement').notNull(),
   vision: text('vision'),
+  visionStatement: text('vision_statement'),
+  valuesJson: text('values_json'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
 })
@@ -276,6 +278,61 @@ export const chatComponents = sqliteTable('chat_components', {
 export type ChatComponent = InferSelectModel<typeof chatComponents>
 export type NewChatComponent = InferInsertModel<typeof chatComponents>
 
+// ─── 16. Workspace ──────────────────────────────────────────────────────────
+
+export const workspace = sqliteTable('workspace', {
+  id: text('id').primaryKey(),
+  companyName: text('company_name').notNull(),
+  industry: text('industry'),
+  stage: text('stage').notNull().default('startup'), // idea | startup | growth | mature
+  missionId: text('mission_id').references(() => missions.id),
+  logoUrl: text('logo_url'),
+  website: text('website'),
+  foundedYear: integer('founded_year'),
+  onboardingStep: integer('onboarding_step').notNull().default(0),
+  onboardingCompletedAt: integer('onboarding_completed_at'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export type Workspace = InferSelectModel<typeof workspace>
+export type NewWorkspace = InferInsertModel<typeof workspace>
+
+// ─── 17. BMC Blocks ─────────────────────────────────────────────────────────
+
+export const bmcBlocks = sqliteTable('bmc_blocks', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspace.id),
+  blockType: text('block_type').notNull(), // customer_segments | value_propositions | channels | customer_relationships | revenue_streams | key_resources | key_activities | key_partners | cost_structure
+  itemsJson: text('items_json').notNull().default('[]'), // JSON array of items
+  agentNotes: text('agent_notes'),
+  researchSummary: text('research_summary'),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export type BmcBlock = InferSelectModel<typeof bmcBlocks>
+export type NewBmcBlock = InferInsertModel<typeof bmcBlocks>
+
+// ─── 18. Generated Documents ────────────────────────────────────────────────
+
+export const generatedDocuments = sqliteTable('generated_documents', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().references(() => workspace.id),
+  docType: text('doc_type').notNull(), // business_plan | bmc_canvas | executive_summary | pitch_deck_outline
+  title: text('title').notNull(),
+  version: integer('version').notNull().default(1),
+  contentMarkdown: text('content_markdown'),
+  contentHtml: text('content_html'),
+  status: text('status').notNull().default('draft'), // draft | review | final
+  generatedBy: text('generated_by').notNull().default('agent'), // agent | user
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+export type GeneratedDocument = InferSelectModel<typeof generatedDocuments>
+export type NewGeneratedDocument = InferInsertModel<typeof generatedDocuments>
+
 // ─── Tables object for easy access ───────────────────────────────────────────
 
 export const tables = {
@@ -294,4 +351,7 @@ export const tables = {
   chatThreads,
   chatMessages,
   chatComponents,
+  workspace,
+  bmcBlocks,
+  generatedDocuments,
 } as const
