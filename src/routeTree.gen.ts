@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppTasksRouteImport } from './routes/_app/tasks'
@@ -17,6 +18,11 @@ import { Route as AppGoalsRouteImport } from './routes/_app/goals'
 import { Route as AppChatRouteImport } from './routes/_app/chat'
 import { Route as AppActionsRouteImport } from './routes/_app/actions'
 
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -54,6 +60,7 @@ const AppActionsRoute = AppActionsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/onboarding': typeof OnboardingRoute
   '/actions': typeof AppActionsRoute
   '/chat': typeof AppChatRoute
   '/goals': typeof AppGoalsRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AppTasksRoute
 }
 export interface FileRoutesByTo {
+  '/onboarding': typeof OnboardingRoute
   '/actions': typeof AppActionsRoute
   '/chat': typeof AppChatRoute
   '/goals': typeof AppGoalsRoute
@@ -71,6 +79,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
   '/_app/actions': typeof AppActionsRoute
   '/_app/chat': typeof AppChatRoute
   '/_app/goals': typeof AppGoalsRoute
@@ -80,12 +89,27 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/actions' | '/chat' | '/goals' | '/plans' | '/tasks'
+  fullPaths:
+    | '/'
+    | '/onboarding'
+    | '/actions'
+    | '/chat'
+    | '/goals'
+    | '/plans'
+    | '/tasks'
   fileRoutesByTo: FileRoutesByTo
-  to: '/actions' | '/chat' | '/goals' | '/plans' | '/tasks' | '/'
+  to:
+    | '/onboarding'
+    | '/actions'
+    | '/chat'
+    | '/goals'
+    | '/plans'
+    | '/tasks'
+    | '/'
   id:
     | '__root__'
     | '/_app'
+    | '/onboarding'
     | '/_app/actions'
     | '/_app/chat'
     | '/_app/goals'
@@ -96,10 +120,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  OnboardingRoute: typeof OnboardingRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -174,6 +206,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  OnboardingRoute: OnboardingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

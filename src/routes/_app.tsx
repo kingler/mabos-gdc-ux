@@ -16,6 +16,13 @@ const queryClient = new QueryClient({
 })
 
 export const Route = createFileRoute('/_app')({
+  // TODO: Add onboarding redirect once workspace server functions are ready
+  // beforeLoad: async () => {
+  //   const ws = await getWorkspace()
+  //   if (!ws?.onboardingCompletedAt) {
+  //     throw redirect({ to: '/onboarding' })
+  //   }
+  // },
   component: AppLayout,
 })
 
