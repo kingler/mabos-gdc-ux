@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { cn } from '#/lib/utils'
 
 interface BmcItem {
@@ -11,8 +11,12 @@ interface BmcBlockEditorProps {
   blockLabel: string
   description: string
   items: BmcItem[]
+  /** Items injected externally (e.g. from AI suggestions). Merged into state when changed. */
+  additionalItems?: BmcItem[]
   onSave: (items: BmcItem[]) => void
   onAiSuggest?: () => void
+  /** True while AI suggestions are being fetched */
+  aiLoading?: boolean
 }
 
 function ItemCard({
@@ -59,14 +63,31 @@ export function BmcBlockEditor({
   blockLabel,
   description,
   items: initialItems,
+  additionalItems,
   onSave,
   onAiSuggest,
+  aiLoading,
 }: BmcBlockEditorProps) {
   const [items, setItems] = useState<BmcItem[]>(initialItems)
   const [showForm, setShowForm] = useState(false)
   const [editIndex, setEditIndex] = useState<number | null>(null)
   const [title, setTitle] = useState('')
   const [desc, setDesc] = useState('')
+
+  // Track the last additionalItems length to detect new injections
+  const prevAdditionalRef = useRef<number>(0)
+  useEffect(() => {
+    if (additionalItems && additionalItems.length > prevAdditionalRef.current) {
+      // Merge only the new items (avoid duplicates by title)
+      const newItems = additionalItems.slice(prevAdditionalRef.current)
+      setItems((prev) => {
+        const existingTitles = new Set(prev.map((i) => i.title.toLowerCase()))
+        const toAdd = newItems.filter((i) => !existingTitles.has(i.title.toLowerCase()))
+        return [...prev, ...toAdd]
+      })
+    }
+    prevAdditionalRef.current = additionalItems?.length ?? 0
+  }, [additionalItems])
 
   function handleAdd() {
     if (!title.trim()) return
@@ -169,9 +190,22 @@ export function BmcBlockEditor({
             <button
               type="button"
               onClick={onAiSuggest}
-              className="text-sm text-[var(--ink-soft)] hover:text-[var(--ink)] transition-colors px-2 py-1.5"
+              disabled={aiLoading}
+              className={cn(
+                'text-sm transition-colors px-2 py-1.5',
+                aiLoading
+                  ? 'text-[var(--ink-muted)] cursor-wait'
+                  : 'text-[var(--ink-soft)] hover:text-[var(--ink)]',
+              )}
             >
-              ✦ AI Suggest
+              {aiLoading ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block w-3 h-3 border-2 border-[var(--ink-muted)] border-t-transparent rounded-full animate-spin" />
+                  Generating...
+                </span>
+              ) : (
+                '✦ AI Suggest'
+              )}
             </button>
           )}
         </div>

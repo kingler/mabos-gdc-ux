@@ -10,7 +10,9 @@ import {
   BmcBlockEditor,
   ReviewCard,
   OnboardingInput,
+  SuggestionCards,
 } from '#/components/onboarding'
+import { generateAiSuggestion } from '#/server/functions/onboarding-ai'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -154,6 +156,18 @@ function OnboardingPage() {
     bmcBlocks: {},
   })
 
+  // AI suggestion state
+  const [aiLoading, setAiLoading] = useState(false)
+  // Injected BMC items from AI suggestions (keyed by block type)
+  const [bmcInjectedItems, setBmcInjectedItems] = useState<Record<string, BmcItem[]>>({})
+
+  // Use a ref for workspaceData so async callbacks always have the latest
+  const workspaceRef = useRef(workspaceData)
+  workspaceRef.current = workspaceData
+
+  const currentStepRef = useRef(currentStep)
+  currentStepRef.current = currentStep
+
   // ─── Auto-scroll ─────────────────────────────────────────────────────────
 
   function scrollToBottom() {
@@ -189,11 +203,141 @@ function OnboardingPage() {
     })
   }
 
-  // ─── AI suggest placeholder ──────────────────────────────────────────────
+  // Helper to add a Neo message instantly (no typing delay, for AI suggestions)
+  function addNeoMessageInstant(content: string, component?: ReactNode) {
+    const msg: ChatMessage = { id: nanoid(), role: 'neo', content, component }
+    setMessages((prev) => [...prev, msg])
+    setTimeout(scrollToBottom, 50)
+  }
 
-  function handleAiSuggest(_fieldName?: string) {
-    // Placeholder — in production this calls the Claude agent
-    alert('AI suggestions coming soon!')
+  // ─── Build workspace context for AI ────────────────────────────────────
+
+  function getWorkspaceContext() {
+    const wd = workspaceRef.current
+    return {
+      companyName: wd.companyName,
+      industry: wd.industry,
+      stage: wd.stage,
+      vision: wd.vision || undefined,
+      mission: wd.mission || undefined,
+      values: wd.values.length > 0 ? wd.values : undefined,
+      bmcBlocks: Object.keys(wd.bmcBlocks).length > 0 ? wd.bmcBlocks : undefined,
+    }
+  }
+
+  // ─── AI suggest handler ────────────────────────────────────────────────
+
+  async function handleAiSuggest(_fieldName?: string) {
+    const step = currentStepRef.current
+
+    let suggestType: 'vision' | 'mission' | 'values' | 'bmc_block'
+    let bmcBlockType: string | undefined
+    let bmcBlockLabel: string | undefined
+
+    if (step === 'vision') {
+      suggestType = 'vision'
+    } else if (step === 'mission') {
+      suggestType = 'mission'
+    } else if (step === 'values') {
+      suggestType = 'values'
+    } else if (step.startsWith('bmc_')) {
+      suggestType = 'bmc_block'
+      const bmcStep = BMC_STEPS.find((s) => s.step === step)
+      bmcBlockType = bmcStep?.key
+      bmcBlockLabel = bmcStep?.label
+    } else {
+      return
+    }
+
+    setAiLoading(true)
+
+    try {
+      const result = await generateAiSuggestion({
+        data: {
+          suggestType,
+          bmcBlockType,
+          bmcBlockLabel,
+          workspaceContext: getWorkspaceContext(),
+        },
+      })
+
+      if (result.success) {
+        const suggestions = result.data.suggestions
+
+        // Add Neo message with suggestion cards
+        if (suggestType === 'vision') {
+          addNeoMessageInstant(
+            "Here are some vision statement options based on your business context. Click one to use it, or write your own above.",
+            <SuggestionCards
+              type="vision"
+              suggestions={suggestions}
+              isLoading={false}
+              onSelectText={(text) => handleVisionSubmit({ vision: text })}
+            />,
+          )
+        } else if (suggestType === 'mission') {
+          addNeoMessageInstant(
+            "Here are some mission statement options tailored to your business. Click one to use it, or write your own above.",
+            <SuggestionCards
+              type="mission"
+              suggestions={suggestions}
+              isLoading={false}
+              onSelectText={(text) => handleMissionSubmit({ mission: text })}
+            />,
+          )
+        } else if (suggestType === 'values') {
+          addNeoMessageInstant(
+            "Here are core values I think fit your business. Select the ones you like and click Add, or type your own above.",
+            <SuggestionCards
+              type="values"
+              suggestions={suggestions}
+              isLoading={false}
+              onSelectValues={(values) => handleValuesSubmit({ values })}
+            />,
+          )
+        } else if (suggestType === 'bmc_block' && bmcBlockType) {
+          // For BMC blocks, inject items into the editor rather than auto-submitting
+          addNeoMessageInstant(
+            `Here are suggested items for **${bmcBlockLabel}**. Select the ones you'd like to add.`,
+            <SuggestionCards
+              type="bmc_block"
+              suggestions={suggestions}
+              isLoading={false}
+              onSelectBmcItems={(items) => {
+                // Inject into the BmcBlockEditor via additionalItems state
+                setBmcInjectedItems((prev) => ({
+                  ...prev,
+                  [bmcBlockType!]: [...(prev[bmcBlockType!] || []), ...items],
+                }))
+              }}
+            />,
+          )
+        }
+      } else {
+        addNeoMessageInstant(
+          "I wasn't able to generate suggestions right now. Please try again or fill in the field manually.",
+          <SuggestionCards
+            type={suggestType}
+            suggestions={[]}
+            isLoading={false}
+            error={result.error}
+          />,
+        )
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unexpected error'
+      addNeoMessageInstant(
+        "Something went wrong while generating suggestions. Please try again.",
+        <SuggestionCards
+          type="vision"
+          suggestions={[]}
+          isLoading={false}
+          error={message}
+        />,
+      )
+    } finally {
+      setAiLoading(false)
+    }
   }
 
   // ─── Welcome (initial load) ──────────────────────────────────────────────
@@ -209,13 +353,13 @@ function OnboardingPage() {
           choices={[
             {
               id: 'new',
-              icon: '🚀',
+              icon: '\uD83D\uDE80',
               title: 'New Business',
               description: 'Starting from scratch with a new idea',
             },
             {
               id: 'existing',
-              icon: '🏢',
+              icon: '\uD83C\uDFE2',
               title: 'Existing Business',
               description: 'Already operating and looking to grow',
             },
@@ -356,6 +500,7 @@ function OnboardingPage() {
           },
         ]}
         onSubmit={handleValuesSubmit}
+        onAiSuggest={handleAiSuggest}
         submitLabel="Continue"
       />,
     )
@@ -392,14 +537,48 @@ function OnboardingPage() {
     setCurrentStep(block.step)
     addNeoMessage(
       block.neoIntro,
-      <BmcBlockEditor
-        blockType={block.key}
+      <BmcBlockEditorWrapper
+        blockKey={block.key}
         blockLabel={block.label}
         description={block.description}
-        items={workspaceData.bmcBlocks[block.key] || []}
+        initialItems={workspaceData.bmcBlocks[block.key] || []}
         onSave={(items) => handleBmcSave(block.key, items, index)}
         onAiSuggest={handleAiSuggest}
       />,
+    )
+  }
+
+  /**
+   * Wrapper component that subscribes to bmcInjectedItems for the current block.
+   * This lets us pass additionalItems reactively without re-creating the entire
+   * BmcBlockEditor message.
+   */
+  function BmcBlockEditorWrapper({
+    blockKey,
+    blockLabel,
+    description: desc,
+    initialItems,
+    onSave,
+    onAiSuggest: onSuggest,
+  }: {
+    blockKey: string
+    blockLabel: string
+    description: string
+    initialItems: BmcItem[]
+    onSave: (items: BmcItem[]) => void
+    onAiSuggest: () => void
+  }) {
+    return (
+      <BmcBlockEditor
+        blockType={blockKey}
+        blockLabel={blockLabel}
+        description={desc}
+        items={initialItems}
+        additionalItems={bmcInjectedItems[blockKey]}
+        onSave={onSave}
+        onAiSuggest={onSuggest}
+        aiLoading={aiLoading && currentStep.startsWith('bmc_')}
+      />
     )
   }
 
@@ -408,6 +587,12 @@ function OnboardingPage() {
       ...d,
       bmcBlocks: { ...d.bmcBlocks, [key]: items },
     }))
+    // Clear injected items for this block
+    setBmcInjectedItems((prev) => {
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
     const itemSummary = items.length === 0 ? 'Skipped' : `${items.length} item${items.length > 1 ? 's' : ''} added`
     addUserMessage(`${BMC_STEPS[currentIndex].label}: ${itemSummary}`)
     advanceToBmcBlock(currentIndex + 1)
