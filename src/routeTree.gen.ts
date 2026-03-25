@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppWorkspaceRouteImport } from './routes/_app/workspace'
 import { Route as AppTasksRouteImport } from './routes/_app/tasks'
 import { Route as AppPlansRouteImport } from './routes/_app/plans'
 import { Route as AppGoalsRouteImport } from './routes/_app/goals'
@@ -30,6 +31,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWorkspaceRoute = AppWorkspaceRouteImport.update({
+  id: '/workspace',
+  path: '/workspace',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTasksRoute = AppTasksRouteImport.update({
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/goals': typeof AppGoalsRoute
   '/plans': typeof AppPlansRoute
   '/tasks': typeof AppTasksRoute
+  '/workspace': typeof AppWorkspaceRoute
 }
 export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/goals': typeof AppGoalsRoute
   '/plans': typeof AppPlansRoute
   '/tasks': typeof AppTasksRoute
+  '/workspace': typeof AppWorkspaceRoute
   '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/_app/goals': typeof AppGoalsRoute
   '/_app/plans': typeof AppPlansRoute
   '/_app/tasks': typeof AppTasksRoute
+  '/_app/workspace': typeof AppWorkspaceRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/goals'
     | '/plans'
     | '/tasks'
+    | '/workspace'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/onboarding'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/goals'
     | '/plans'
     | '/tasks'
+    | '/workspace'
     | '/'
   id:
     | '__root__'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/_app/goals'
     | '/_app/plans'
     | '/_app/tasks'
+    | '/_app/workspace'
     | '/_app/'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/workspace': {
+      id: '/_app/workspace'
+      path: '/workspace'
+      fullPath: '/workspace'
+      preLoaderRoute: typeof AppWorkspaceRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/tasks': {
@@ -190,6 +209,7 @@ interface AppRouteChildren {
   AppGoalsRoute: typeof AppGoalsRoute
   AppPlansRoute: typeof AppPlansRoute
   AppTasksRoute: typeof AppTasksRoute
+  AppWorkspaceRoute: typeof AppWorkspaceRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -199,6 +219,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGoalsRoute: AppGoalsRoute,
   AppPlansRoute: AppPlansRoute,
   AppTasksRoute: AppTasksRoute,
+  AppWorkspaceRoute: AppWorkspaceRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

@@ -62,6 +62,7 @@ export const saveMissionVision = createServerFn({ method: 'POST' })
         .set({
           statement: data.statement,
           vision: data.vision,
+          valuesJson: data.valuesJson,
           updatedAt: now,
         })
         .where(eq(missions.id, ws.missionId))
@@ -73,6 +74,7 @@ export const saveMissionVision = createServerFn({ method: 'POST' })
       id: missionId,
       statement: data.statement,
       vision: data.vision,
+      valuesJson: data.valuesJson,
       createdAt: now,
       updatedAt: now,
     })
@@ -83,4 +85,26 @@ export const saveMissionVision = createServerFn({ method: 'POST' })
       .where(eq(workspace.id, data.workspaceId))
 
     return missionId
+  })
+
+// ─── Get mission by ID ──────────────────────────────────────────────────────
+
+export const getMission = createServerFn({ method: 'GET' })
+  .inputValidator((data: { id: string }) => data)
+  .handler(async ({ data }) => {
+    return db.select().from(missions).where(eq(missions.id, data.id)).then(r => r[0] || null)
+  })
+
+// ─── Get workspace with mission (convenience) ──────────────────────────────
+
+export const getWorkspaceWithMission = createServerFn({ method: 'GET' })
+  .handler(async () => {
+    const ws = await db.select().from(workspace).limit(1).then(r => r[0] || null)
+    if (!ws) return null
+
+    const mission = ws.missionId
+      ? await db.select().from(missions).where(eq(missions.id, ws.missionId)).then(r => r[0] || null)
+      : null
+
+    return { ...ws, mission }
   })

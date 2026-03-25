@@ -3,6 +3,7 @@ import { Link, useRouter } from '@tanstack/react-router'
 import {
   MessageSquare,
   LayoutDashboard,
+  Building2,
   Target,
   Map,
   ListChecks,
@@ -19,6 +20,11 @@ import { cn } from '#/lib/utils'
 const STORAGE_KEY = 'mabos-sidebar-collapsed'
 
 const mainNavItems = [
+  {
+    label: 'Workspace',
+    icon: Building2,
+    to: '/workspace' as const,
+  },
   {
     label: 'Chat',
     icon: MessageSquare,
