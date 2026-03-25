@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState, useRef, useCallback, useEffect, type ReactNode } from 'react'
 import { nanoid } from 'nanoid'
+import { Rocket, Building2 } from 'lucide-react'
 import {
   NeoMessage,
   UserMessage,
@@ -354,13 +355,13 @@ function OnboardingPage() {
           choices={[
             {
               id: 'new',
-              icon: '\uD83D\uDE80',
+              icon: <Rocket className="h-5 w-5" />,
               title: 'New Business',
               description: 'Starting from scratch with a new idea',
             },
             {
               id: 'existing',
-              icon: '\uD83C\uDFE2',
+              icon: <Building2 className="h-5 w-5" />,
               title: 'Existing Business',
               description: 'Already operating and looking to grow',
             },

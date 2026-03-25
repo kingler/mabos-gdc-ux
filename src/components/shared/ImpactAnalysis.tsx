@@ -16,18 +16,18 @@ interface ImpactAnalysisProps {
 const severityConfig = {
   info: {
     icon: Info,
-    dot: 'bg-blue-500',
-    text: 'text-blue-700 dark:text-blue-400',
+    dot: 'bg-[var(--ink-soft)]',
+    text: 'text-[var(--ink-soft)]',
   },
   warning: {
     icon: AlertTriangle,
-    dot: 'bg-amber-500',
-    text: 'text-amber-700 dark:text-amber-400',
+    dot: 'bg-[var(--ink-soft)]',
+    text: 'text-[var(--ink-soft)]',
   },
   critical: {
     icon: AlertCircle,
-    dot: 'bg-red-500',
-    text: 'text-red-700 dark:text-red-400',
+    dot: 'bg-[var(--ink-soft)]',
+    text: 'text-[var(--ink-soft)]',
   },
 } as const
 
@@ -41,7 +41,7 @@ export function ImpactAnalysis({
     <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)] bg-[var(--surface-1)]">
-        <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+        <AlertTriangle className="h-4 w-4 text-[var(--ink-soft)]" />
         <span className="text-sm font-semibold text-[var(--ink)]">
           Impact Analysis — {entityCode}
         </span>

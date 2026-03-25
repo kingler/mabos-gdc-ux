@@ -48,7 +48,7 @@ export function ChatThread({ threadId, isSending }: ChatThreadProps) {
     return (
       <div className="flex flex-1 items-center justify-center">
         <div className="text-center space-y-2">
-          <p className="text-sm text-red-500">Failed to load conversation</p>
+          <p className="text-sm text-[var(--ink-soft)]">Failed to load conversation</p>
           <p className="text-xs text-[var(--ink-soft)]">
             {error instanceof Error ? error.message : 'Unknown error'}
           </p>

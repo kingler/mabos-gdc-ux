@@ -20,15 +20,15 @@ interface BmcItem {
 }
 
 const BLOCK_META: Record<BmcBlockType, { label: string; color: string }> = {
-  key_partners: { label: 'Key Partners', color: 'bg-slate-50' },
-  key_activities: { label: 'Key Activities', color: 'bg-slate-50' },
-  key_resources: { label: 'Key Resources', color: 'bg-slate-50' },
-  value_propositions: { label: 'Value Propositions', color: 'bg-amber-50/50' },
-  customer_relationships: { label: 'Customer Relationships', color: 'bg-slate-50' },
-  channels: { label: 'Channels', color: 'bg-slate-50' },
-  customer_segments: { label: 'Customer Segments', color: 'bg-blue-50/50' },
-  cost_structure: { label: 'Cost Structure', color: 'bg-rose-50/50' },
-  revenue_streams: { label: 'Revenue Streams', color: 'bg-emerald-50/50' },
+  key_partners: { label: 'Key Partners', color: 'bg-[var(--surface-1)]' },
+  key_activities: { label: 'Key Activities', color: 'bg-[var(--surface-1)]' },
+  key_resources: { label: 'Key Resources', color: 'bg-[var(--surface-1)]' },
+  value_propositions: { label: 'Value Propositions', color: 'bg-[var(--surface-1)]' },
+  customer_relationships: { label: 'Customer Relationships', color: 'bg-[var(--surface-1)]' },
+  channels: { label: 'Channels', color: 'bg-[var(--surface-1)]' },
+  customer_segments: { label: 'Customer Segments', color: 'bg-[var(--surface-1)]' },
+  cost_structure: { label: 'Cost Structure', color: 'bg-[var(--surface-1)]' },
+  revenue_streams: { label: 'Revenue Streams', color: 'bg-[var(--surface-1)]' },
 }
 
 function parseItems(itemsJson: string | null | undefined): BmcItem[] {
@@ -166,7 +166,7 @@ function EditModal({
                   </div>
                   <button
                     onClick={() => removeItem(i)}
-                    className="shrink-0 rounded p-1 text-[var(--ink-muted)] opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                    className="shrink-0 rounded p-1 text-[var(--ink-muted)] opacity-0 transition-opacity hover:bg-[var(--surface-3)] hover:text-[var(--ink)] group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

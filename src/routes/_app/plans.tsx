@@ -197,7 +197,7 @@ function PlansPage() {
               <button
                 type="button"
                 onClick={() => handleDelete(selectedPlan.id)}
-                className="flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-900/20 transition-colors"
+                className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Delete Plan

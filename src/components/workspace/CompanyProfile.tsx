@@ -15,10 +15,10 @@ const STAGE_LABELS: Record<string, string> = {
 }
 
 const STAGE_COLORS: Record<string, string> = {
-  idea: 'bg-purple-100 text-purple-700',
-  startup: 'bg-blue-100 text-blue-700',
-  growth: 'bg-green-100 text-green-700',
-  mature: 'bg-amber-100 text-amber-700',
+  idea: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
+  startup: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
+  growth: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
+  mature: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
 }
 
 export function CompanyProfile() {

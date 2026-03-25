@@ -5,6 +5,8 @@ import {
   AlertTriangle,
   Pencil,
   Plus,
+  Circle,
+  Diamond,
 } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import type { Goal, Obstacle } from '#/lib/types'
@@ -26,10 +28,10 @@ const priorityAbbr: Record<string, string> = {
 }
 
 const priorityColor: Record<string, string> = {
-  critical: 'text-red-600 dark:text-red-400',
-  high: 'text-orange-600 dark:text-orange-400',
-  medium: 'text-yellow-600 dark:text-yellow-400',
-  low: 'text-green-600 dark:text-green-400',
+  critical: 'text-[var(--ink-soft)]',
+  high: 'text-[var(--ink-soft)]',
+  medium: 'text-[var(--ink-soft)]',
+  low: 'text-[var(--ink-soft)]',
 }
 
 export function GoalTree({
@@ -43,7 +45,9 @@ export function GoalTree({
   const [expanded, setExpanded] = useState(true)
 
   const refinementType = rootGoal.refinementType?.toUpperCase() ?? 'AND'
-  const typeIcon = rootGoal.type === 'maintain' ? '\u25C6' : '\u25CF'
+  const TypeIcon = rootGoal.type === 'maintain'
+    ? () => <Diamond className="h-3 w-3 fill-current" />
+    : () => <Circle className="h-3 w-3 fill-current" />
 
   // Compute softgoals from child goal metadata (strategicAlignment with numeric values)
   const softgoals: { label: string; value: string }[] = []
@@ -82,7 +86,7 @@ export function GoalTree({
         ) : (
           <ChevronRight className="w-4 h-4 text-[var(--ink-soft)] shrink-0" />
         )}
-        <span className="text-[var(--ink)]">{typeIcon}</span>
+        <span className="inline-flex text-[var(--ink)]"><TypeIcon /></span>
         <span className="text-xs text-[var(--ink-soft)]">{rootGoal.code}</span>
         <span
           className="font-semibold text-[var(--ink)] truncate flex-1 group-hover:text-[var(--accent-soft)] transition-colors font-sans"
@@ -112,7 +116,9 @@ export function GoalTree({
           {/* Child goals */}
           {childGoals.map((child, i) => {
             const isLast = i === childGoals.length - 1 && !hasObstacles && !hasSoftgoals
-            const childTypeIcon = child.type === 'maintain' ? '\u25C6' : '\u25CF'
+            const ChildTypeIcon = child.type === 'maintain'
+              ? () => <Diamond className="h-3 w-3 fill-current" />
+              : () => <Circle className="h-3 w-3 fill-current" />
             return (
               <button
                 key={child.id}
@@ -123,7 +129,7 @@ export function GoalTree({
                 <span className="text-[var(--ink-soft)] text-xs shrink-0 w-4 text-center">
                   {isLast ? '\u2514' : '\u251C'}
                 </span>
-                <span className="text-[var(--ink)]">{childTypeIcon}</span>
+                <span className="inline-flex text-[var(--ink)]"><ChildTypeIcon /></span>
                 <span className="text-xs text-[var(--ink-soft)]">{child.code}</span>
                 <span className="text-[var(--ink)] truncate flex-1 group-hover:text-[var(--accent-soft)] transition-colors font-sans">
                   {child.statement}
@@ -154,7 +160,7 @@ export function GoalTree({
                   key={obs.id}
                   className="flex items-start gap-2 py-0.5 ml-5 text-[var(--ink-soft)] font-sans"
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 mt-0.5 shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--ink-soft)] mt-0.5 shrink-0" />
                   <span className="text-sm">{obs.description}</span>
                 </div>
               ))}

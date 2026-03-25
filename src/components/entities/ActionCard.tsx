@@ -1,19 +1,11 @@
 import { useState } from 'react'
-import { Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
-import { cn } from '#/lib/utils'
-import type { Action, EntityCardActions, ActionType } from '#/lib/types'
+import { Pencil, Trash2, ChevronDown, ChevronUp, Zap } from 'lucide-react'
+import type { Action, EntityCardActions } from '#/lib/types'
 
 interface ActionCardProps {
   action: Action
   compact?: boolean
   actions?: EntityCardActions
-}
-
-const actionTypeStyles: Record<ActionType, string> = {
-  api_call: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  compute: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-  transform: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  store: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
 }
 
 function parseParams(paramsTemplate: string | null): Record<string, string> {
@@ -36,18 +28,17 @@ function parseParams(paramsTemplate: string | null): Record<string, string> {
 export function ActionCard({ action, compact = false, actions: cardActions }: ActionCardProps) {
   const [expanded, setExpanded] = useState(false)
 
-  const typeStyle = actionTypeStyles[action.type as ActionType] ?? actionTypeStyles.compute
   const params = parseParams(action.paramsTemplate)
 
   if (compact) {
     return (
       <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-colors">
-        <span className="text-[var(--ink-soft)] text-sm">{'\u26A1'}</span>
+        <span className="inline-flex text-[var(--ink-soft)]"><Zap className="h-4 w-4" /></span>
         <span className="text-xs font-mono text-[var(--ink-soft)]">{action.code}</span>
         <span className="text-sm text-[var(--ink)] font-medium flex-1 truncate">
           {action.name}
         </span>
-        <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', typeStyle)}>
+        <span className="bg-[var(--surface-2)] text-[var(--ink-soft)] text-xs px-2 py-0.5 rounded-full font-medium">
           {action.type}
         </span>
       </div>
@@ -59,10 +50,10 @@ export function ActionCard({ action, compact = false, actions: cardActions }: Ac
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[var(--ink-soft)] text-sm shrink-0">{'\u26A1'}</span>
+          <span className="inline-flex text-[var(--ink-soft)] shrink-0"><Zap className="h-4 w-4" /></span>
           <span className="text-xs font-mono text-[var(--ink-soft)]">{action.code}</span>
         </div>
-        <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', typeStyle)}>
+        <span className="bg-[var(--surface-2)] text-[var(--ink-soft)] text-xs px-2 py-0.5 rounded-full font-medium">
           {action.type}
         </span>
       </div>

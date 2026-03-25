@@ -49,7 +49,7 @@ function ItemCard({
         <button
           type="button"
           onClick={onDelete}
-          className="text-xs text-[var(--ink-muted)] hover:text-red-500 px-1.5 py-0.5"
+          className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] px-1.5 py-0.5"
         >
           Del
         </button>

@@ -574,7 +574,7 @@ function GoalDetailPanel({
             <button
               type="button"
               onClick={onDelete}
-              className="flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700 px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)] px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Delete
@@ -694,7 +694,7 @@ function OverviewTab({
       {obstacles.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold text-[var(--ink)] mb-2 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-yellow-500" />
+            <AlertTriangle className="w-4 h-4 text-[var(--ink-soft)]" />
             Obstacles
             <span className="ml-1 text-xs font-normal text-[var(--ink-soft)]">
               ({obstacles.length})
@@ -706,7 +706,7 @@ function OverviewTab({
                 key={obs.id ?? i}
                 className="flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] px-3 py-2"
               >
-                <span className="shrink-0 text-yellow-500 mt-0.5">
+                <span className="shrink-0 text-[var(--ink-soft)] mt-0.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
                 </span>
                 <div className="min-w-0">

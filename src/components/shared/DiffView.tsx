@@ -48,18 +48,12 @@ export function DiffView({ entityCode, fields, onApply, onRevert }: DiffViewProp
               ) : (
                 <div className="space-y-1 font-mono text-sm">
                   <div
-                    className={cn(
-                      'rounded px-2 py-1 line-through',
-                      'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400',
-                    )}
+                    className="rounded px-2 py-1 line-through bg-[var(--surface-2)] text-[var(--ink-soft)]"
                   >
                     − {formatValue(field.oldValue)}
                   </div>
                   <div
-                    className={cn(
-                      'rounded px-2 py-1',
-                      'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400',
-                    )}
+                    className="rounded px-2 py-1 bg-[var(--surface-2)] text-[var(--ink)]"
                   >
                     + {formatValue(field.newValue)}
                   </div>

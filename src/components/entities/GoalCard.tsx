@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
-import { cn } from '#/lib/utils'
-import type { Goal, Category, EntityCardActions, Priority } from '#/lib/types'
+import { Pencil, Trash2, ChevronDown, ChevronUp, Circle, Diamond } from 'lucide-react'
+import type { Goal, Category, EntityCardActions } from '#/lib/types'
 
 interface GoalCardProps {
   goal: Goal
@@ -10,17 +9,9 @@ interface GoalCardProps {
   actions?: EntityCardActions
 }
 
-const priorityStyles: Record<Priority, string> = {
-  critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-  high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  low: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-}
-
 function PriorityBadge({ priority }: { priority: string }) {
-  const style = priorityStyles[priority as Priority] ?? priorityStyles.medium
   return (
-    <span className={cn('text-xs font-medium px-2 py-0.5 rounded-full', style)}>
+    <span className="bg-[var(--surface-2)] text-[var(--ink-soft)] text-xs px-2 py-0.5 rounded-full font-medium">
       {priority}
     </span>
   )
@@ -29,12 +20,14 @@ function PriorityBadge({ priority }: { priority: string }) {
 export function GoalCard({ goal, category, compact = false, actions }: GoalCardProps) {
   const [expanded, setExpanded] = useState(false)
 
-  const typeIcon = goal.type === 'maintain' ? '\u25C6' : '\u25CF'
+  const TypeIcon = goal.type === 'maintain'
+    ? () => <Diamond className="h-3 w-3 fill-current text-[var(--ink-soft)]" />
+    : () => <Circle className="h-3 w-3 fill-current text-[var(--ink-soft)]" />
 
   if (compact) {
     return (
       <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-colors">
-        <span className="text-[var(--ink-soft)] text-sm">{typeIcon}</span>
+        <span className="inline-flex text-[var(--ink-soft)]"><TypeIcon /></span>
         <span className="text-xs font-mono text-[var(--ink-soft)]">{goal.code}</span>
         <span className="text-sm text-[var(--ink)] font-medium flex-1 truncate">
           {goal.statement}
@@ -49,7 +42,7 @@ export function GoalCard({ goal, category, compact = false, actions }: GoalCardP
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[var(--ink-soft)] text-sm shrink-0">{typeIcon}</span>
+          <span className="inline-flex text-[var(--ink-soft)] shrink-0"><TypeIcon /></span>
           <span className="text-xs font-mono text-[var(--ink-soft)]">{goal.code}</span>
         </div>
         <PriorityBadge priority={goal.priority} />

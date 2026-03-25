@@ -108,7 +108,7 @@ export function ChatInput({ threadId, onSendComplete, onSendingChange }: ChatInp
       </div>
 
       {mutation.isError && (
-        <p className="mt-1 text-xs text-red-500">
+        <p className="mt-1 text-xs text-[var(--ink-soft)]">
           Failed to send message. Please try again.
         </p>
       )}

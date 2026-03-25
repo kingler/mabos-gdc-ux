@@ -151,7 +151,7 @@ function ChatPage() {
                       e.stopPropagation()
                       handleDeleteThread(thread.id)
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 hidden rounded-md p-1 text-[var(--ink-soft)] hover:bg-red-100 hover:text-red-500 dark:hover:bg-red-900/20 dark:hover:text-red-400 group-hover:block transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 hidden rounded-md p-1 text-[var(--ink-soft)] hover:bg-[var(--surface-3)] hover:text-[var(--ink)] group-hover:block transition-colors"
                     title="Delete thread"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

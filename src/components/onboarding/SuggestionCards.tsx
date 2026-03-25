@@ -234,12 +234,12 @@ export function SuggestionCards({
   // Error state
   if (error) {
     return (
-      <div className="border border-red-200 rounded-xl p-4 bg-red-50 max-w-md">
-        <p className="text-sm text-red-700">
+      <div className="border border-[var(--line)] rounded-xl p-4 bg-[var(--surface-2)] max-w-md">
+        <p className="text-sm text-[var(--ink-soft)]">
           Sorry, I couldn&apos;t generate suggestions right now. Please try again or fill in the
           field manually.
         </p>
-        <p className="text-xs text-red-500 mt-1">{error}</p>
+        <p className="text-xs text-[var(--ink-soft)] mt-1">{error}</p>
       </div>
     )
   }

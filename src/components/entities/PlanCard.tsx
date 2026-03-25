@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Pencil, Trash2, ChevronDown, ChevronUp, List } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import type { Plan, Goal, EntityCardActions } from '#/lib/types'
 
@@ -19,7 +19,7 @@ export function PlanCard({ plan, goal, stepCount, compact = false, actions }: Pl
   if (compact) {
     return (
       <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-colors">
-        <span className="text-[var(--ink-soft)] text-sm">{'\u2261'}</span>
+        <span className="inline-flex text-[var(--ink-soft)]"><List className="h-3 w-3" /></span>
         <span className="text-xs font-mono text-[var(--ink-soft)]">{plan.code}</span>
         <span className="text-sm text-[var(--ink)] font-medium flex-1 truncate">
           {plan.name}
@@ -36,7 +36,7 @@ export function PlanCard({ plan, goal, stepCount, compact = false, actions }: Pl
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[var(--accent)] text-sm shrink-0">{'\u2261'}</span>
+          <span className="inline-flex text-[var(--accent)] shrink-0"><List className="h-3 w-3" /></span>
           <span className="text-xs font-mono text-[var(--ink-soft)]">{plan.code}</span>
         </div>
         <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--ink-soft)] border border-[var(--line)]">

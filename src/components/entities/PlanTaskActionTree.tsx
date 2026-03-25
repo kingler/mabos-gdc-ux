@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, List, Square, Zap } from 'lucide-react'
 import { cn } from '#/lib/utils'
 import type { Plan, Task, Action } from '#/lib/types'
 
@@ -71,7 +71,7 @@ export function PlanTaskActionTree({
         ) : (
           <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-soft)] shrink-0" />
         )}
-        <span className="text-[var(--ink-soft)]">{'\u2261'}</span>
+        <span className="inline-flex text-[var(--ink-soft)]"><List className="h-3 w-3" /></span>
         <span className="text-[var(--ink-soft)]">{plan.code}</span>
         <span className="text-[var(--ink)] font-medium truncate">
           {plan.name}
@@ -123,8 +123,8 @@ export function PlanTaskActionTree({
                         ) : (
                           <ChevronRight className="w-3 h-3 text-[var(--ink-soft)]" />
                         )}
-                        <span className="text-[var(--ink-soft)]">
-                          {'\u2610'}
+                        <span className="inline-flex text-[var(--ink-soft)]">
+                          <Square className="h-3 w-3" />
                         </span>
                       </button>
                       <button
@@ -178,8 +178,8 @@ export function PlanTaskActionTree({
                                     onActionClick && 'cursor-pointer',
                                   )}
                                 >
-                                  <span className="text-amber-500 text-xs shrink-0">
-                                    {'\u26A1'}
+                                  <span className="inline-flex text-[var(--ink-soft)] shrink-0">
+                                    <Zap className="h-3 w-3" />
                                   </span>
                                   <span className="text-[var(--ink-soft)] text-xs">
                                     ACT

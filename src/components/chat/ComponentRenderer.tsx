@@ -46,7 +46,7 @@ function LoadingShell() {
 
 function ErrorShell({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4 text-sm text-[var(--ink-soft)]">
       {message}
     </div>
   )
@@ -55,11 +55,7 @@ function ErrorShell({ message }: { message: string }) {
 function StatusBanner({ type, message }: { type: 'success' | 'error'; message: string }) {
   return (
     <div
-      className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
-        type === 'success'
-          ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900/50 dark:bg-green-900/10 dark:text-green-400'
-          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-900/10 dark:text-red-400'
-      }`}
+      className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--ink-soft)]"
     >
       {type === 'success' ? (
         <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -846,8 +842,8 @@ function ImpactAnalysisRenderer({ configJson, threadId }: { configJson: string |
   const totalAffected = (config.totalAffected as number) ?? 0
 
   const severityColors: Record<string, string> = {
-    high: 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/50',
-    medium: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-900/50',
+    high: 'bg-[var(--surface-2)] text-[var(--ink-soft)] border-[var(--line)]',
+    medium: 'bg-[var(--surface-2)] text-[var(--ink-soft)] border-[var(--line)]',
     low: 'bg-[var(--surface-2)] text-[var(--ink-soft)] border-[var(--line)]',
   }
 
@@ -860,7 +856,7 @@ function ImpactAnalysisRenderer({ configJson, threadId }: { configJson: string |
     <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-1)] overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--line)]">
-        <AlertTriangle className={`h-4 w-4 shrink-0 ${maxSeverity === 'high' ? 'text-red-500' : maxSeverity === 'medium' ? 'text-amber-500' : 'text-[var(--ink-soft)]'}`} />
+        <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--ink-soft)]" />
         <span className="text-sm font-semibold text-[var(--ink)]">
           Impact Analysis
         </span>

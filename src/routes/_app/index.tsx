@@ -13,10 +13,10 @@ export const Route = createFileRoute('/_app/')({
 // ─── Priority color mapping ──────────────────────────────────────────────────
 
 const priorityColors: Record<string, { bg: string; text: string }> = {
-  critical: { bg: 'bg-red-100', text: 'text-red-700' },
-  high: { bg: 'bg-orange-100', text: 'text-orange-700' },
-  medium: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
-  low: { bg: 'bg-green-100', text: 'text-green-700' },
+  critical: { bg: 'bg-[var(--surface-2)]', text: 'text-[var(--ink-soft)]' },
+  high: { bg: 'bg-[var(--surface-2)]', text: 'text-[var(--ink-soft)]' },
+  medium: { bg: 'bg-[var(--surface-2)]', text: 'text-[var(--ink-soft)]' },
+  low: { bg: 'bg-[var(--surface-2)]', text: 'text-[var(--ink-soft)]' },
 }
 
 // ─── Stat Card ───────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ function StatCard({
     >
       <div className="flex items-center gap-3">
         <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', accentColor)}>
-          <Icon className="h-5 w-5 text-white" />
+          <Icon className="h-5 w-5 text-[var(--ink-soft)]" />
         </div>
         <span className="text-sm font-medium text-[var(--ink-soft)]">{label}</span>
       </div>
@@ -191,7 +191,7 @@ function DashboardPage() {
           label="Plans"
           count={data.totals.plans}
           to="/plans"
-          accentColor="bg-indigo-500"
+          accentColor="bg-[var(--surface-3)]"
           delay={50}
         />
         <StatCard
@@ -199,7 +199,7 @@ function DashboardPage() {
           label="Tasks"
           count={data.totals.tasks}
           to="/tasks"
-          accentColor="bg-amber-500"
+          accentColor="bg-[var(--surface-3)]"
           delay={100}
         />
         <StatCard
@@ -207,7 +207,7 @@ function DashboardPage() {
           label="Actions"
           count={data.totals.actions}
           to="/actions"
-          accentColor="bg-rose-500"
+          accentColor="bg-[var(--surface-3)]"
           delay={150}
         />
       </div>

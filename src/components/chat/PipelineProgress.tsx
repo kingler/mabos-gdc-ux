@@ -25,8 +25,8 @@ function StageIcon({ status }: { status: PipelineStage['status'] }) {
   switch (status) {
     case 'completed':
       return (
-        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-          <Check className="h-3 w-3 text-green-600 dark:text-green-400" />
+        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)]">
+          <Check className="h-3 w-3 text-[var(--ink)]" />
         </div>
       )
     case 'running':
@@ -37,8 +37,8 @@ function StageIcon({ status }: { status: PipelineStage['status'] }) {
       )
     case 'failed':
       return (
-        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
-          <X className="h-3 w-3 text-red-600 dark:text-red-400" />
+        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)]">
+          <X className="h-3 w-3 text-[var(--ink-soft)]" />
         </div>
       )
     case 'skipped':
@@ -108,7 +108,7 @@ export function PipelineProgress({
                     className={cn(
                       'w-px flex-1 min-h-[16px]',
                       stage.status === 'completed'
-                        ? 'bg-green-300 dark:bg-green-800'
+                        ? 'bg-[var(--ink-soft)]'
                         : 'border-l-2 border-[var(--line)]',
                     )}
                   />
@@ -124,7 +124,7 @@ export function PipelineProgress({
                       'text-sm font-medium',
                       stage.status === 'completed' && 'text-[var(--ink)]',
                       stage.status === 'running' && 'text-[var(--ink)] font-semibold',
-                      stage.status === 'failed' && 'text-red-600 dark:text-red-400',
+                      stage.status === 'failed' && 'text-[var(--ink-soft)]',
                       stage.status === 'skipped' &&
                         'text-[var(--ink-muted)] line-through',
                       stage.status === 'pending' && 'text-[var(--ink-soft)]',

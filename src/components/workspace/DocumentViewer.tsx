@@ -16,9 +16,9 @@ import {
 } from '#/lib/hooks/use-workspace'
 
 const STATUS_STYLES: Record<string, string> = {
-  draft: 'bg-amber-100 text-amber-700',
-  review: 'bg-blue-100 text-blue-700',
-  final: 'bg-green-100 text-green-700',
+  draft: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
+  review: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
+  final: 'bg-[var(--surface-2)] text-[var(--ink-soft)]',
 }
 
 const DOC_TYPE_LABELS: Record<string, string> = {

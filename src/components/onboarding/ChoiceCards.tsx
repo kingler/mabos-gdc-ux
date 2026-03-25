@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '#/lib/utils'
 
 interface ChoiceCardsProps {
-  choices: Array<{ id: string; icon: string; title: string; description: string }>
+  choices: Array<{ id: string; icon: ReactNode; title: string; description: string }>
   onSelect: (id: string) => void
 }
 
@@ -27,7 +27,7 @@ export function ChoiceCards({ choices, onSelect }: ChoiceCardsProps) {
               : 'border-[var(--line)] hover:border-[var(--line-strong)] hover:bg-[var(--surface-1)]',
           )}
         >
-          <div className="text-2xl mb-2">{choice.icon}</div>
+          <div className="mb-2 text-[var(--ink-soft)]">{choice.icon}</div>
           <div className="font-semibold text-[var(--ink)]">{choice.title}</div>
           <div className="text-sm text-[var(--ink-soft)] mt-1">{choice.description}</div>
         </button>
