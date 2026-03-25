@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { cn } from '#/lib/utils'
 
-const STORAGE_KEY = 'gdc-sidebar-collapsed'
+const STORAGE_KEY = 'mabos-sidebar-collapsed'
 
 const mainNavItems = [
   {
@@ -169,13 +169,13 @@ function SidebarContent({
       {/* Branding */}
       <div className={cn('flex items-center gap-2 px-4 py-5', collapsed && 'justify-center px-2')}>
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-sm font-extrabold text-white">
-          G
+          M
         </div>
         {!collapsed && (
           <div className="min-w-0">
-            <div className="text-sm font-bold text-[var(--ink)]">GDC</div>
+            <div className="text-sm font-bold text-[var(--ink)]">MABOS</div>
             <div className="truncate text-[0.65rem] text-[var(--ink-soft)]">
-              Goal Decomposition
+              Business Operating System
             </div>
           </div>
         )}

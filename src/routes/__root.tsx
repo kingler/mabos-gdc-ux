@@ -17,7 +17,7 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'GDC — Goal Decomposition Canvas',
+        title: 'MABOS — Multi-Agent Business Operating System',
       },
     ],
     links: [
