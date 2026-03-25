@@ -16,6 +16,8 @@ import {
 } from '../db/schema'
 import { eq, and, like, sql, desc, asc } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
+import { generateGoalsFromBmc } from '../functions/generate-goals'
+import { decomposeGoal } from '../functions/decompose-goal'
 
 // ─── System prompt ──────────────────────────────────────────────────────────
 
@@ -37,6 +39,8 @@ Available commands users might give you:
 - "list goals/plans/tasks/actions" - List entities
 - "search [query]" - Search across entities
 - "run pipeline for [code]" - Run decomposition pipeline
+- "generate goals from my BMC" - Auto-generate strategic goals from BMC data
+- "decompose [code]" - Fully decompose a goal into sub-goals, plans, tasks, and actions
 
 When you create, update, or delete entities, use the appropriate tools. After performing an operation, describe the result and suggest next steps.
 
@@ -214,6 +218,32 @@ const tools: Anthropic.Tool[] = [
         },
       },
       required: ['code', 'change_type'],
+    },
+  },
+  {
+    name: 'generate_goals_from_bmc',
+    description:
+      'Analyze the Business Model Canvas and generate strategic categories and goals. Call this when the user wants to auto-generate goals from their BMC data. Returns created categories and goals.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {},
+      required: [],
+    },
+  },
+  {
+    name: 'decompose_goal',
+    description:
+      'Decompose a goal into the full hierarchy: sub-goals, plans, tasks, and actions. Takes a goal ID or code and runs the complete decomposition pipeline.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        goal_code: {
+          type: 'string',
+          description:
+            'The code of the goal to decompose (e.g., RG-001). The goal must already exist in the database.',
+        },
+      },
+      required: ['goal_code'],
     },
   },
 ]
@@ -830,6 +860,48 @@ async function executeTool(name: string, input: Record<string, unknown>): Promis
                 },
               }
             : undefined,
+      }
+    }
+
+    case 'generate_goals_from_bmc': {
+      const result = await generateGoalsFromBmc()
+      return {
+        data: {
+          message: `Generated ${result.categories.length} categories and ${result.goals.length} goals from BMC.`,
+          categories: result.categories,
+          goals: result.goals,
+          summary: result.summary,
+        },
+        component: {
+          type: 'goal-list' as const,
+          entityType: 'goal' as const,
+          actions: ['expand', 'edit'],
+          config: { category: 'all' },
+        },
+      }
+    }
+
+    case 'decompose_goal': {
+      const goalCode = (input.goal_code as string).toUpperCase()
+      const goal = await db.query.goals.findFirst({
+        where: eq(goals.code, goalCode),
+      })
+      if (!goal) {
+        return { data: { error: `No goal found with code "${goalCode}"` } }
+      }
+
+      const result = await decomposeGoal({ goalId: goal.id })
+      return {
+        data: {
+          message: `Decomposed ${goalCode} into ${result.subGoals.length} sub-goals, ${result.plans.length} plans, ${result.tasks.length} tasks, and ${result.actions.length} actions.`,
+          ...result,
+        },
+        component: {
+          type: 'goal-tree' as const,
+          entityType: 'goal' as const,
+          entityId: goal.id,
+          actions: ['expand'],
+        },
       }
     }
 
