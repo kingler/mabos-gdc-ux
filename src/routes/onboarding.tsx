@@ -13,6 +13,7 @@ import {
   SuggestionCards,
 } from '#/components/onboarding'
 import { generateAiSuggestion } from '#/server/functions/onboarding-ai'
+import { completeOnboarding, triggerGoalGeneration } from '#/server/functions/complete-onboarding'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -598,16 +599,67 @@ function OnboardingPage() {
     advanceToBmcBlock(currentIndex + 1)
   }
 
-  function handleComplete() {
+  async function handleComplete() {
     setCurrentStep('complete')
     addUserMessage('Complete Setup')
-    addNeoMessage(
-      "Your **MABOS** is ready! I've prepared everything for your business journey. Your Business Plan and BMC Canvas are being generated.\n\nLet's start building your goals. Taking you to the dashboard...",
-    ).then(() => {
+
+    // Step 1: Save all data to DB
+    addNeoMessageInstant("Saving your business profile and Business Model Canvas...")
+    setIsNeoTyping(true)
+
+    try {
+      const wd = workspaceRef.current
+      await completeOnboarding({
+        data: {
+          companyName: wd.companyName,
+          industry: wd.industry,
+          stage: wd.stage,
+          vision: wd.vision,
+          mission: wd.mission,
+          values: wd.values,
+          bmcBlocks: wd.bmcBlocks,
+        },
+      })
+
+      setIsNeoTyping(false)
+      addNeoMessageInstant(
+        "Your business profile is saved. Your **Business Plan** and **BMC Canvas** documents are being generated in the background.\n\nNow I'm analyzing your Business Model Canvas to generate **strategic goals** for your business. This may take a moment..."
+      )
+
+      // Step 2: Trigger goal generation (can be slow — 30-60s)
+      setIsNeoTyping(true)
+      const goalResult = await triggerGoalGeneration({ data: {} })
+      setIsNeoTyping(false)
+
+      if (goalResult.success) {
+        addNeoMessageInstant(
+          `Your **MABOS** is fully initialized! Here's what I created:\n\n` +
+          `- **${goalResult.categoriesCreated || 0}** strategic categories\n` +
+          `- **${goalResult.goalsCreated || 0}** top-level goals\n` +
+          `- **${goalResult.subGoalsCreated || 0}** sub-goals\n` +
+          `- **${goalResult.plansCreated || 0}** plans\n` +
+          `- **${goalResult.tasksCreated || 0}** tasks\n` +
+          `- **${goalResult.actionsCreated || 0}** actions\n\n` +
+          `Taking you to your **Workspace** now...`
+        )
+      } else {
+        addNeoMessageInstant(
+          "Your business profile is set up! Goal generation encountered an issue, but you can generate goals anytime from the **Chat** by saying *\"Generate goals from my business model\"*.\n\nTaking you to your **Workspace** now..."
+        )
+      }
+
+      setTimeout(() => {
+        navigate({ to: '/workspace' })
+      }, 3000)
+    } catch (err) {
+      setIsNeoTyping(false)
+      addNeoMessageInstant(
+        "There was an issue saving your data. Please try again or continue to the dashboard — your progress has been partially saved."
+      )
       setTimeout(() => {
         navigate({ to: '/' })
-      }, 2500)
-    })
+      }, 3000)
+    }
   }
 
   // ─── Handle free-text input ──────────────────────────────────────────────
